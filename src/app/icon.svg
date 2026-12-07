@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="arm"><rect x="0" y="0" width="42" height="9" rx="1.5"/></clipPath>
+    <clipPath id="band"><path d="M10 27 L52 17 L53 26 L11 35 Z"/></clipPath>
+  </defs>
+  <!-- clapper arm, hinged at the left, opened upward -->
+  <g transform="translate(9 25) rotate(-30)">
+    <rect x="0" y="0" width="42" height="9" rx="1.5" fill="#fecaca"/>
+    <g clip-path="url(#arm)" fill="#dc2626">
+      <path d="M4 0h6l-5 9h-6z M16 0h6l-5 9h-6z M28 0h6l-5 9h-6z M40 0h6l-5 9h-6z"/>
+    </g>
+  </g>
+  <!-- body -->
+  <path d="M10 27 L52 17 L54 58 Q54 61 51 61 L13 61 Q10 61 10 58 Z" fill="#dc2626" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+  <!-- striped band on top of body -->
+  <g clip-path="url(#band)" fill="#fecaca">
+    <path d="M16 20h5l-4 16h-5z M28 17h5l-4 16h-5z M40 14h5l-4 16h-5z"/>
+  </g>
+  <!-- googly eyes -->
+  <ellipse cx="22.5" cy="46" rx="8.5" ry="7" fill="#fff"/>
+  <ellipse cx="41" cy="44" rx="8.5" ry="7" fill="#fff"/>
+  <circle cx="27" cy="48" r="2.8" fill="#0b0d12"/>
+  <circle cx="37.5" cy="46.5" r="2.8" fill="#0b0d12"/>
+</svg>

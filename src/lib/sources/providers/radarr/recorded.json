@@ -1,0 +1,66 @@
+[
+ {
+  "id": 1,
+  "title": "Nosferatu",
+  "titleSlug": "653",
+  "year": 1922,
+  "tmdbId": 653,
+  "imdbId": "tt0013442",
+  "genres": [
+   "Horror",
+   "Fantasy"
+  ],
+  "monitored": true,
+  "hasFile": true,
+  "isAvailable": true,
+  "status": "released",
+  "qualityProfileId": 1,
+  "runtime": 94,
+  "movieFile": {
+   "size": 303317,
+   "quality": {
+    "quality": {
+     "id": 1,
+     "name": "SDTV",
+     "source": "tv",
+     "resolution": 480,
+     "modifier": "none"
+    },
+    "revision": {
+     "version": 1,
+     "real": 0,
+     "isRepack": false
+    }
+   },
+   "mediaInfo": {
+    "audioBitrate": 69187,
+    "audioChannels": 1,
+    "audioCodec": "AAC",
+    "audioLanguages": "und",
+    "audioStreamCount": 1,
+    "videoBitDepth": 8,
+    "videoBitrate": 45318,
+    "videoCodec": "h264",
+    "videoFps": 24,
+    "videoDynamicRange": "",
+    "videoDynamicRangeType": "",
+    "resolution": "640x360",
+    "runTime": "0:20",
+    "scanType": "Progressive",
+    "subtitles": "",
+    "audioStreams": [
+     {
+      "codec": "AAC",
+      "profile": "LC",
+      "bitrate": 69187,
+      "channels": 1,
+      "channelPositions": "mono",
+      "language": "und"
+     }
+    ],
+    "subtitleStreams": []
+   },
+   "relativePath": "Nosferatu (1922).mp4"
+  }
+ }
+]

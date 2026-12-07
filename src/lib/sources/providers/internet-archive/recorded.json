@@ -1,0 +1,139 @@
+{
+ "scrape": [
+  {
+   "identifier": "0.-tiger-cage-1988-trailer-english",
+   "creator": "KonCategoryIII",
+   "date": "2026-01-01T00:00:00Z",
+   "description": "(trimmed)",
+   "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+   "subject": "Yuen Woo Ping",
+   "title": "Tiger Cage (1988) [Dubbed]",
+   "year": 2026,
+   "format": [
+    "Archive BitTorrent",
+    "Item Image",
+    "Item Tile",
+    "MP3",
+    "MPEG4",
+    "Metadata",
+    "PNG",
+    "Thumbnail",
+    "h.264 IA"
+   ]
+  },
+  {
+   "identifier": "00.-fantasy-mission-force-1983-original-trailers",
+   "creator": "KonCategoryIII",
+   "date": "2026-01-01T00:00:00Z",
+   "description": "(trimmed)",
+   "licenseurl": "https://creativecommons.org/licenses/by-nc/4.0/",
+   "subject": "Fantasy Mission Force (1983) with ORIGINAL TRAILERS",
+   "title": "Fantasy Mission Force (1983) with ORIGINAL TRAILERS",
+   "year": 2026,
+   "format": [
+    "Archive BitTorrent",
+    "Item Image",
+    "Item Tile",
+    "MP3",
+    "MPEG4",
+    "Metadata",
+    "PNG",
+    "Thumbnail",
+    "h.264 IA"
+   ]
+  },
+  {
+   "identifier": "01-aces-go-places-the-entire-mad-mission-saga",
+   "creator": "KonCategoryIII",
+   "date": "2026-01-01T00:00:00Z",
+   "description": "(trimmed)",
+   "licenseurl": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "subject": "Aces Go Places The Entire Mad Mission Saga (With Trailers)",
+   "title": "Aces Go Places The Entire Mad Mission Saga (With Trailers)",
+   "year": 2026,
+   "format": [
+    "Archive BitTorrent",
+    "Item Image",
+    "Item Tile",
+    "MPEG4",
+    "Metadata",
+    "Thumbnail",
+    "h.264 IA"
+   ]
+  }
+ ],
+ "metadata": {
+  "metadata": {
+   "identifier": "01-l-ami-felon",
+   "title": "The House of Mystery (1923)",
+   "date": "1923-03-23",
+   "addeddate": "2025-07-24 05:20:48",
+   "licenseurl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "creator": "Alexandre Volkoff, Ivan Mosjoukine",
+   "subject": [
+    "Film",
+    "Silent",
+    "French",
+    "Serial",
+    "Mystery",
+    "Romance",
+    "Crime"
+   ],
+   "collection": [
+    "silent_films",
+    "feature_films",
+    "moviesandfilms"
+   ],
+   "description": "(trimmed)"
+  },
+  "files": [
+   {
+    "name": "01 L'Ami f\u00e9lon.mkv",
+    "format": "Matroska",
+    "size": "1979027854",
+    "length": "3164.56",
+    "height": "1080",
+    "width": "1920",
+    "source": "original"
+   },
+   {
+    "name": "01 L'Ami f\u00e9lon.mp4",
+    "format": "h.264",
+    "size": "319209819",
+    "length": "3164.61",
+    "height": "480",
+    "width": "854",
+    "source": "derivative"
+   },
+   {
+    "name": "01-l-ami-felon_files.xml",
+    "format": "Metadata",
+    "source": "original"
+   },
+   {
+    "name": "01-l-ami-felon_meta.sqlite",
+    "format": "Metadata",
+    "size": "57344",
+    "source": "original"
+   },
+   {
+    "name": "01-l-ami-felon_meta.xml",
+    "format": "Metadata",
+    "size": "1976",
+    "source": "original"
+   },
+   {
+    "name": "01-l-ami-felon_reviews.xml",
+    "format": "Metadata",
+    "size": "780",
+    "source": "original"
+   }
+  ]
+ },
+ "dark": {
+  "is_dark": true,
+  "server": "x",
+  "dir": "/x"
+ },
+ "missing": {}
+}

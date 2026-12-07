@@ -1,0 +1,33 @@
+# Nightly database export to a separate R2 bucket. Set repository secrets:
+#   DATABASE_URL (Neon, direct connection), R2_ACCOUNT_ID, R2_BACKUP_ACCESS_KEY_ID,
+#   R2_BACKUP_SECRET_ACCESS_KEY (a token scoped to the backup bucket only), R2_BACKUP_BUCKET.
+name: Database backup
+on:
+  schedule:
+    - cron: "5 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install pg_dump 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump and upload
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          f="movieflix-$(date -u +%Y-%m-%dT%H%M).dump"
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --no-privileges "$DATABASE_URL" -f "$f"
+          aws s3 cp "$f" "s3://$BUCKET/db/$f" --endpoint-url "$ENDPOINT"
+          echo "Uploaded $f ($(stat -c %s "$f") bytes)"

@@ -1,0 +1,125 @@
+{
+ "Items": [
+  {
+   "Id": "561a5ddcff38b9b1c4332f911339675b",
+   "Name": "Season 1",
+   "Type": "Season",
+   "ProductionYear": 1959,
+   "PremiereDate": "1959-10-01T00:00:00.0000000Z",
+   "Overview": "The first season of The Twilight Zone aired Fridays at 10:00\u201310:30 pm on CBS from October 2, 1959 to July 1, 1960. There",
+   "Genres": [],
+   "ProviderIds": {
+    "Tmdb": "16510",
+    "Tvdb": "6029"
+   },
+   "SeriesId": "ee3b399aaae5caa81955fbfed7c464b6",
+   "ParentId": "ee3b399aaae5caa81955fbfed7c464b6",
+   "IndexNumber": 1,
+   "LocationType": "FileSystem"
+  },
+  {
+   "Id": "93124610b7804697a12061e9953c30de",
+   "Name": "Where Is Everybody?",
+   "Type": "Episode",
+   "ProductionYear": 1959,
+   "PremiereDate": "1959-10-02T00:00:00.0000000Z",
+   "Overview": "Mike Ferris finds himself in a town strangely devoid of people. But despite the emptiness, he has the odd feeling that h",
+   "Genres": [
+    "Drama",
+    "Fantasy",
+    "Horror"
+   ],
+   "ProviderIds": {
+    "Imdb": "tt0734692",
+    "Tmdb": "374331",
+    "Tvdb": "119249"
+   },
+   "SeriesId": "ee3b399aaae5caa81955fbfed7c464b6",
+   "SeasonId": "561a5ddcff38b9b1c4332f911339675b",
+   "ParentId": "561a5ddcff38b9b1c4332f911339675b",
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "LocationType": "FileSystem",
+   "RunTimeTicks": 200000000,
+   "MediaSources": [
+    {
+     "Container": "mp4",
+     "Size": 303317,
+     "RunTimeTicks": 200000000,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Codec": "h264",
+       "Width": 640,
+       "Height": 360
+      },
+      {
+       "Type": "Audio",
+       "Codec": "aac"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "d0af192d893e47c26059ad4785a55374",
+   "Name": "Nosferatu",
+   "Type": "Movie",
+   "ProductionYear": 1922,
+   "PremiereDate": "1922-02-16T00:00:00.0000000Z",
+   "Overview": "The mysterious Count Orlok summons a happily married real estate agent to his castle, located up in the Transylvanian mo",
+   "Genres": [
+    "Horror",
+    "Fantasy"
+   ],
+   "ProviderIds": {
+    "Imdb": "tt0013442",
+    "Tmdb": "653"
+   },
+   "ParentId": "ba9c5cad4ccd875366bf54fd50e04928",
+   "LocationType": "FileSystem",
+   "RunTimeTicks": 200000000,
+   "MediaSources": [
+    {
+     "Container": "mp4",
+     "Size": 303317,
+     "RunTimeTicks": 200000000,
+     "MediaStreams": [
+      {
+       "Type": "Video",
+       "Codec": "h264",
+       "Width": 640,
+       "Height": 360
+      },
+      {
+       "Type": "Audio",
+       "Codec": "aac"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "ee3b399aaae5caa81955fbfed7c464b6",
+   "Name": "The Twilight Zone",
+   "Type": "Series",
+   "ProductionYear": 1959,
+   "PremiereDate": "1959-10-02T00:00:00.0000000Z",
+   "Overview": "An anthology series containing drama, psychological thriller, fantasy, science fiction, suspense, and/or horror, often c",
+   "Genres": [
+    "Sci-Fi & Fantasy",
+    "Mystery",
+    "Drama"
+   ],
+   "ProviderIds": {
+    "Imdb": "tt0052520",
+    "Tmdb": "6357",
+    "TvRage": "6258",
+    "Tvdb": "73587"
+   },
+   "ParentId": "e39a1fa5022aa25575a26eb89562d76b",
+   "LocationType": "FileSystem",
+   "RunTimeTicks": 15000000000
+  }
+ ]
+}

@@ -1,0 +1,178 @@
+{
+ "series": [
+  {
+   "id": 1,
+   "title": "The Twilight Zone",
+   "titleSlug": "the-twilight-zone",
+   "year": 1959,
+   "tvdbId": 73587,
+   "tmdbId": 6357,
+   "imdbId": "tt0052520",
+   "genres": [
+    "Drama",
+    "Fantasy",
+    "Horror",
+    "Mystery",
+    "Science Fiction",
+    "Suspense",
+    "Thriller"
+   ],
+   "network": "CBS",
+   "status": "ended",
+   "monitored": true,
+   "seasons": [
+    {
+     "seasonNumber": 0,
+     "monitored": false,
+     "statistics": {
+      "episodeFileCount": 0,
+      "episodeCount": 0,
+      "totalEpisodeCount": 39,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+     }
+    },
+    {
+     "seasonNumber": 1,
+     "monitored": true,
+     "statistics": {
+      "previousAiring": "1960-07-02T01:30:00Z",
+      "episodeFileCount": 1,
+      "episodeCount": 36,
+      "totalEpisodeCount": 36,
+      "sizeOnDisk": 303317,
+      "releaseGroups": [],
+      "percentOfEpisodes": 2.7777777777777777
+     }
+    },
+    {
+     "seasonNumber": 2,
+     "monitored": true,
+     "statistics": {
+      "previousAiring": "1961-06-03T01:30:00Z",
+      "episodeFileCount": 0,
+      "episodeCount": 29,
+      "totalEpisodeCount": 29,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+     }
+    },
+    {
+     "seasonNumber": 3,
+     "monitored": true,
+     "statistics": {
+      "previousAiring": "1962-06-02T01:30:00Z",
+      "episodeFileCount": 0,
+      "episodeCount": 37,
+      "totalEpisodeCount": 37,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+     }
+    },
+    {
+     "seasonNumber": 4,
+     "monitored": true,
+     "statistics": {
+      "previousAiring": "1963-05-24T01:30:00Z",
+      "episodeFileCount": 0,
+      "episodeCount": 18,
+      "totalEpisodeCount": 18,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+     }
+    },
+    {
+     "seasonNumber": 5,
+     "monitored": true,
+     "statistics": {
+      "previousAiring": "1964-06-20T01:30:00Z",
+      "episodeFileCount": 0,
+      "episodeCount": 36,
+      "totalEpisodeCount": 36,
+      "sizeOnDisk": 0,
+      "releaseGroups": [],
+      "percentOfEpisodes": 0
+     }
+    }
+   ],
+   "statistics": {
+    "seasonCount": 5,
+    "episodeFileCount": 1,
+    "episodeCount": 156,
+    "totalEpisodeCount": 195,
+    "sizeOnDisk": 303317,
+    "releaseGroups": [],
+    "percentOfEpisodes": 0.6410256410256411
+   }
+  }
+ ],
+ "episodes": [
+  {
+   "id": 1,
+   "seriesId": 1,
+   "seasonNumber": 0,
+   "episodeNumber": 1,
+   "title": "The Time Element (Pilot) from Desilu Playhouse",
+   "airDateUtc": "1958-11-25T02:30:00Z",
+   "hasFile": false,
+   "monitored": false
+  },
+  {
+   "id": 40,
+   "seriesId": 1,
+   "seasonNumber": 1,
+   "episodeNumber": 1,
+   "title": "Where Is Everybody?",
+   "airDateUtc": "1959-10-03T01:30:00Z",
+   "hasFile": true,
+   "monitored": true,
+   "episodeFile": {
+    "size": 303317,
+    "quality": {
+     "quality": {
+      "id": 1,
+      "name": "SDTV",
+      "source": "television",
+      "resolution": 480
+     },
+     "revision": {
+      "version": 1,
+      "real": 0,
+      "isRepack": false
+     }
+    },
+    "mediaInfo": {
+     "audioBitrate": 69187,
+     "audioChannels": 1,
+     "audioCodec": "AAC",
+     "audioLanguages": "und",
+     "audioStreamCount": 1,
+     "videoBitDepth": 8,
+     "videoBitrate": 45318,
+     "videoCodec": "x264",
+     "videoFps": 24,
+     "videoDynamicRange": "",
+     "videoDynamicRangeType": "",
+     "resolution": "640x360",
+     "runTime": "0:20",
+     "scanType": "Progressive",
+     "subtitles": ""
+    }
+   }
+  },
+  {
+   "id": 41,
+   "seriesId": 1,
+   "seasonNumber": 1,
+   "episodeNumber": 2,
+   "title": "One for the Angels",
+   "airDateUtc": "1959-10-10T01:30:00Z",
+   "hasFile": false,
+   "monitored": true
+  }
+ ]
+}

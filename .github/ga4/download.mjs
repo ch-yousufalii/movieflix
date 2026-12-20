@@ -18,7 +18,7 @@ export async function download() {
     await writeFile(zip, run("gh", ["api", base + "/artifacts/" + artifact.id + "/zip"]));
     const cms = join(dir,"report.cms");
     await writeFile(cms, run("unzip", ["-p",zip,"report.cms"]));
-    const cert = fileURLToPath(new URL("recipient.pem", import.meta.url));
+    const cert = fileURLToPath(new URL("recipient.crt", import.meta.url));
     const key = join(homedir(),".config","movieflix","report.key");
     const report = JSON.parse(run("openssl", ["cms","-decrypt","-binary","-inform","DER","-recip",cert,"-inkey",key,"-in",cms]));
     if (!Number.isFinite(report.updated) || report.updated > Date.now() + 60000 ||

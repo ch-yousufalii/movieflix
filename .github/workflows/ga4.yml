@@ -1,0 +1,56 @@
+name: Movieflix GA4 reports
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 1,7,13,19 * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: report
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check current 18-hour window
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Window boundaries rotate through 19, 13, 07 and 01 UTC over three days.
+          now=$(date -u +%s)
+          start=$(( (now - 3600) / 64800 * 64800 + 3600 ))
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ga4-report&per_page=10" --jq '[.artifacts[] | select(.expired == false) | .created_at] | max // empty')
+            if [[ -n "$last" && $(date -d "$last" +%s) -ge $start ]]; then
+              echo "This window already has a report."
+              exit 0
+            fi
+          fi
+          echo 'due=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: steps.check.outputs.due == 'true'
+        with:
+          persist-credentials: false
+      - name: Read aggregate analytics
+        if: steps.check.outputs.due == 'true'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.GA4_VIEWER_JSON }}
+          GA4_PROPERTY_ID: '566241045'
+        run: |
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/ga4.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          test -n "$SERVICE_ACCOUNT"
+          printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          unset SERVICE_ACCOUNT
+          node .github/ga4/encrypt.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.check.outputs.due == 'true'
+        with:
+          name: ga4-report
+          path: report.cms
+          if-no-files-found: error
+          retention-days: 3

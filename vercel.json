@@ -1,0 +1,3 @@
+{
+  "ignoreCommand": "git log -1 --format=%s | grep -q '^\\[ga4-only\\] '"
+}

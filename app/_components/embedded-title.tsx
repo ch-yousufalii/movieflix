@@ -3,6 +3,9 @@
 import { WatchRoom, type Guide } from "./watch-room";
 import { useEffect, useState } from "react";
 
+// Public playback Worker (scripts/media-worker.mjs).
+const MEDIA="https://movieflix-media.movieflix-xyz.workers.dev";
+
 export type Embed = {
   path:string; id:number; kind:"movie"|"tv"; title:string; provider:string; url:string;
   tracks?:string[]; episodeId?:number; seasonNumber?:number; episodeNumber?:number;
@@ -24,7 +27,7 @@ export function EmbeddedTitle({id,kind,children,poster,localStreams,guide,adPrev
     const local=localStreams && ["127.0.0.1","localhost"].includes(location.hostname);
     void Promise.all([
       read("/stream-links.json"),
-      local ? read("http://127.0.0.1:3011/available/"+kind+"/"+id) : [],
+      read((local ? "http://127.0.0.1:3011" : MEDIA)+"/available/"+kind+"/"+id),
     ]).then(([links,videos])=>{
       if (controller.signal.aborted) return;
       const titles=new Map<string,Embed>();

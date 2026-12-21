@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { DiscoverPage } from "@/_components/discover-page";
 
 export const metadata: Metadata = {
-  title: "Watch TV Shows Online Free · Hindi & Other Dubs",
+  title: "TV Series Online · Trailers, Episodes & Cast",
   description: "Watch TV shows and web series online free, in Hindi dubbed and other languages. Seasons, episodes, trailers and cast for every series.",
   alternates: { canonical: "/tv" },
 };

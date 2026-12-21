@@ -1,4 +1,5 @@
 import { AdSlot, previewAds } from "./ad-slot";
+import { ADS_ENABLED } from "@/_lib/site";
 import Link from "next/link";
 import { MediaGrid } from "@/_components/media";
 import { discover, genres, SORTS, TV_SORTS, type Kind } from "@/_lib/catalogue";
@@ -58,7 +59,7 @@ export async function DiscoverPage({ base, kind, sp, anime = false, title }: { b
         )}
       </form>
       {!list.items.length ? <p className="py-16 text-center text-white/60">Nothing matches these filters.</p> :
-        previewAds && list.items.length >= 18 ? (
+        (previewAds || ADS_ENABLED) && list.items.length >= 18 ? (
           <>
             {/* Twelve fills complete rows at every grid breakpoint. */}
             <MediaGrid items={list.items.slice(0, 12)} streamable={watchLinks} />

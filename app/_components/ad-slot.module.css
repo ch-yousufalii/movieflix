@@ -4,7 +4,8 @@
   pointer-events: none;
   user-select: none;
 }
-.slot > div {
+.live {pointer-events: auto}
+.slot:not(.live) > div {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20,7 +21,7 @@
   font-weight: 600;
   letter-spacing: .04em;
 }
-.slot > div::after, .slot span + span {font-weight: 400; color: #dcecff}
+.slot:not(.live) > div::after, .slot span + span {font-weight: 400; color: #dcecff}
 .banner {width: 320px; height: 50px}
 .banner::after {content: "320 × 50"}
 @container (width < 320px) {

@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>
+<body><script>
+// Display banners only. Loaded in a sandboxed iframe so ad code cannot read or redirect the site.
+var KEYS={"728x90":"b51326030935f3badee5ff4632dee688","468x60":"bcbd6fcf2c7f237cf0f2ba6a84b21bbd","320x50":"a74b2b94c42cfdd310a701a589c361ae","300x250":"dfd904ee9175a230c2eef5c29fb5e268","160x600":"20a98bae794885cfa7ddd2053917366e","160x300":"48518715a1547fa099fd14928e32a1a1"};
+var size=new URLSearchParams(location.search).get("size");
+if(Object.prototype.hasOwnProperty.call(KEYS,size)){
+  var wh=size.split("x");
+  window.atOptions={key:KEYS[size],format:"iframe",width:+wh[0],height:+wh[1],params:{}};
+  document.write('<script data-cfasync="false" src="https://bancadeltempoidea.org/22/'+KEYS[size]+'"><\/script>');
+}
+</script>

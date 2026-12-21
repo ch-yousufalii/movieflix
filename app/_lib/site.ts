@@ -6,10 +6,10 @@ export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
 
 /** Search copy. "Free online" wording is only used for titles that can actually be watched here. */
 export const SEO = {
-  tagline: "Watch & Stream Free Movies Online",
+  tagline: "Watch Movies, TV Series & Anime Online",
   description:
-    "Watch and stream free movies online on MovieFlix: public-domain classics, open movies and licensed films in HD, plus trailers, cast, ratings and reviews for every movie, TV show and anime.",
-  keywords: ["watch free movies online", "stream free movies", "free movies online", "watch movies online free", "free classic movies", "public domain movies", "free animated movies", "watch free movies HD", "Hindi dubbed movies", "free TV shows online", "MovieFlix"],
+    "Discover movies, TV series and anime on MovieFlix: watch selected free movies online, and see trailers, cast, ratings and reviews for the latest releases.",
+  keywords: ["watch movies online", "watch TV series online", "watch anime online", "watch free movies online", "stream free movies", "free movies online", "watch movies online free", "free classic movies", "public domain movies", "free animated movies", "watch free movies HD", "Hindi dubbed movies", "free TV shows online", "MovieFlix"],
 };
 
 export const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";

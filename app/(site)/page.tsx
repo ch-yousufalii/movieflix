@@ -46,7 +46,7 @@ export default async function HomePage() {
   return (
     <main className="pb-16">
       <h1 className="sr-only">{SITE_NAME}: {SEO.tagline}</h1>
-      <HeroCarousel heading={<AccentHeading text="Watch & stream free movies online" className="text-xl sm:text-2xl" />} slides={slides} />
+      <HeroCarousel heading={<AccentHeading text="Watch movies, TV series & anime online" className="text-xl sm:text-2xl" />} slides={slides} />
 
       <div className="mx-auto max-w-[1600px] space-y-10 px-5 pt-12 sm:px-10">
         <AdSlot id="home-after-carousel" />
@@ -61,6 +61,7 @@ export default async function HomePage() {
         {rows.map((row: Row, i) => (
           <div key={row.key}>
             <MediaRow row={row} streamable={watchLinks} />
+            {row.key === "top10tv" && <AdSlot id="home-after-top10" className="mt-10" />}
             {i === 0 && <div className="pt-10"><TrailerRow items={trailers} /></div>}
             {i === 7 && rows.length > 8 && <AdSlot id="home-native" format="native" className="mt-10" />}
           </div>

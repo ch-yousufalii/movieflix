@@ -45,7 +45,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         <div className="bg-brand text-white">
-          <p className="mx-auto max-w-[1600px] px-5 py-3 text-xs sm:px-10">© {SITE_NAME} · Watch &amp; stream free movies online</p>
+          <p className="mx-auto max-w-[1600px] px-5 py-3 text-xs sm:px-10">© {SITE_NAME} · Movies, TV series &amp; anime</p>
         </div>
       </footer>
     </>

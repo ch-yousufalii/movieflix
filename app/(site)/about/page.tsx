@@ -37,7 +37,8 @@ export default function AboutPage() {
         <h2 className="text-xl font-semibold">Terms and privacy</h2>
         {/* TODO(before launch): replace with the owner's final terms and privacy policy. */}
         <p className="mt-3 text-white/70">
-          MovieFlix sets no tracking cookies. Trailers load from YouTube only after you click them.
+          MovieFlix uses Google Analytics and shows ads from third-party networks, which may collect data
+          about your visit and set cookies. Trailers load from YouTube only after you click them.
         </p>
       </section>
     </main>

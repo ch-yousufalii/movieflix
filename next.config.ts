@@ -26,11 +26,13 @@ const googleConnect = "https://*.google-analytics.com https://*.analytics.google
 // Google Ads pixels come from the visitor's country domain (www.google.com.pk, .co.uk, …), which can't be listed.
 const googleImg = "https:";
 const googleFrame = "https://www.googletagmanager.com https://td.doubleclick.net https://*.doubleclick.net";
+const mediaOrigin = "https://movieflix-media.movieflix-xyz.workers.dev";
 const siteCsp = csp
   .replace("script-src 'self' 'unsafe-inline'", `script-src 'self' 'unsafe-inline' ${googleScript}`)
   .replace(/img-src 'self' data: ([^;]*)/, `img-src 'self' data: $1 ${googleImg}`)
-  .replace(/connect-src 'self'/, `connect-src 'self' ${googleConnect} https://formspree.io`)
-  .replace("frame-src https://www.youtube-nocookie.com", `frame-src https://www.youtube-nocookie.com ${googleFrame}`);
+  .replace(/connect-src 'self'/, `connect-src 'self' ${googleConnect} https://formspree.io ${mediaOrigin}`)
+  .replace("frame-src https://www.youtube-nocookie.com", `frame-src 'self' https://www.youtube-nocookie.com ${googleFrame}`)
+  + `; media-src 'self' ${mediaOrigin}`;
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -71,8 +73,15 @@ const nextConfig: NextConfig = {
       { source: "/((?!sw\\.js$).*)", headers: [{ key: "Content-Security-Policy", value: siteCsp }] },
       ...(localStreams ? [{
         source: "/((?!sw\\.js$).*)",
-        headers: [{ key: "Content-Security-Policy", value: siteCsp.replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:3011") + "; media-src 'self' http://127.0.0.1:3011" }],
+        headers: [{ key: "Content-Security-Policy", value: siteCsp.replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:3011").replace("media-src 'self'", "media-src 'self' http://127.0.0.1:3011") }],
       }] : []),
+      {
+        source: "/ad-frame.html",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src https: data: blob: 'unsafe-inline' 'unsafe-eval'; frame-ancestors 'self'" },
+        ],
+      },
     ];
   },
 };

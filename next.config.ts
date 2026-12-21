@@ -26,11 +26,12 @@ const googleConnect = "https://*.google-analytics.com https://*.analytics.google
 // Google Ads pixels come from the visitor's country domain (www.google.com.pk, .co.uk, …), which can't be listed.
 const googleImg = "https:";
 const googleFrame = "https://www.googletagmanager.com https://td.doubleclick.net https://*.doubleclick.net";
-const mediaOrigin = "https://movieflix-media.movieflix-xyz.workers.dev";
+// Uploaded videos stream straight from R2 using temporary links.
+const mediaOrigin = "https://*.r2.cloudflarestorage.com";
 const siteCsp = csp
   .replace("script-src 'self' 'unsafe-inline'", `script-src 'self' 'unsafe-inline' ${googleScript}`)
   .replace(/img-src 'self' data: ([^;]*)/, `img-src 'self' data: $1 ${googleImg}`)
-  .replace(/connect-src 'self'/, `connect-src 'self' ${googleConnect} https://formspree.io ${mediaOrigin}`)
+  .replace(/connect-src 'self'/, `connect-src 'self' ${googleConnect} https://formspree.io`)
   .replace("frame-src https://www.youtube-nocookie.com", `frame-src 'self' https://www.youtube-nocookie.com ${googleFrame}`)
   + `; media-src 'self' ${mediaOrigin}`;
 

@@ -25,7 +25,7 @@ function clock(seconds:number) {
   return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].slice(n>=3600?0:1).map((v,i)=>String(v).padStart(i?2:1,"0")).join(":");
 }
 
-type Props={title:string;src:string;poster?:string|null;tracks?:string[];embedded?:boolean;adPreview?:boolean;watch?:boolean};
+type Props={title:string;src:string;poster?:string|null;tracks?:string[];trackUrls?:Record<string,string>;embedded?:boolean;adPreview?:boolean;watch?:boolean};
 const language=new Intl.DisplayNames(["en"],{type:"language"});
 const pauseLimit=5*60*1000;
 const speeds=[0.5,0.75,1,1.25,1.5,1.75,2];
@@ -34,7 +34,7 @@ export function MoviePlayer(props:Props) {
   return <Player key={props.src} {...props}/>;
 }
 
-function Player({src,title,poster,tracks=[],embedded=false,adPreview=false,watch=false}:Props) {
+function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=false,watch=false}:Props) {
   const youtube=embedded ? parseYouTubeId(src) : null;
   const box=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null);
@@ -248,7 +248,7 @@ function Player({src,title,poster,tracks=[],embedded=false,adPreview=false,watch
   return <div className={styles.player} ref={box} role="region" aria-label={title+" player"} tabIndex={0}
     onPointerMove={wake} onFocus={wake} data-idle={hidden} data-embed={embedded} data-captions={!!caption}>
     <div className={styles.screen}>
-      {!embedded ? <video ref={video} playsInline preload="metadata" crossOrigin="anonymous" src={quality.source} poster={poster??undefined}
+      {!embedded ? <video ref={video} playsInline preload="metadata" crossOrigin={src.startsWith("http://127.0.0.1:3011/") ? "anonymous" : undefined} src={quality.source} poster={poster??undefined}
         onClick={e=>{box.current?.focus({preventScroll:true});if((e.nativeEvent as PointerEvent).pointerType==="touch" && hidden)wake();else toggle();}}
         onLoadedMetadata={e=>{quality.loaded(e.currentTarget,caption);setReady(true);setDuration(e.currentTarget.duration);}}
         onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)}
@@ -259,7 +259,7 @@ function Player({src,title,poster,tracks=[],embedded=false,adPreview=false,watch
           if (!e.currentTarget.ended && e.currentTarget.readyState>0) setPausedSince(previous=>previous ?? Date.now());
         }}
         onError={()=>quality.source===src?setError(true):quality.restore()}>
-        {tracks.map(code=><track key={code} kind="subtitles" srcLang={code} label={language.of(code)} src={src+"/"+code+".vtt"} />)}
+        {tracks.map(code=><track key={code} kind="subtitles" srcLang={code} label={language.of(code)} src={trackUrls?.[code] ?? src+"/"+code+".vtt"} />)}
       </video> : !started ? <div className={styles.art} style={art?{backgroundImage:'url("'+art+'")'}:undefined}/> :
         provider ? <iframe title={title} src={youtube ? src+"&autoplay=1&start="+Math.floor(position) : src} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> :
         <div ref={frame} className={styles.frame}/>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AD_ORIGIN } from "@/_lib/site";
 
 const SIZES = {
   banner: ["728x90", "468x60", "320x50"], native: ["728x90", "468x60", "320x50"],
@@ -12,10 +13,13 @@ export type Format = keyof typeof SIZES;
 export function AdFrame({ format }: { format: Format }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<string>();
+  const [origin, setOrigin] = useState("");
 
   useEffect(() => {
     // A slot hidden by CSS has no width, so nothing is requested for it.
     const observer = new ResizeObserver(([entry]) => {
+      // Only the live domain uses the ad address. Anywhere else the frame stays fully sandboxed.
+      if (/(^|\.)movieflix\.xyz$/.test(location.hostname)) setOrigin(AD_ORIGIN);
       const width = entry.contentRect.width;
       setSize(SIZES[format].find((s) => Number(s.split("x")[0]) <= width));
     });
@@ -26,8 +30,8 @@ export function AdFrame({ format }: { format: Format }) {
   const [width, height] = size ? size.split("x").map(Number) : [0, 0];
   return (
     <div ref={box} style={{ width: "100%", display: "flex", justifyContent: "center" }}>
-      {size && <iframe key={size} title="Advertisement" src={`/ad-frame.html?size=${size}`} width={width} height={height}
-        loading="lazy" scrolling="no" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style={{ border: 0, colorScheme: "light" }} />}
+      {size && <iframe key={size} title="Advertisement" src={`${origin}/ad-frame.html?size=${size}`} width={width} height={height}
+        loading="lazy" scrolling="no" sandbox={`allow-scripts allow-popups allow-popups-to-escape-sandbox${origin ? " allow-same-origin" : ""}`} style={{ border: 0, colorScheme: "light" }} />}
     </div>
   );
 }

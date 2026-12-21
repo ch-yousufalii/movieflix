@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 
 const heights=[1080,720,480,360,240,144];
 
-export function useVideoQuality(video:RefObject<HTMLVideoElement|null>,src:string) {
+export function useVideoQuality(video:RefObject<HTMLVideoElement|null>,src:string,urls?:Record<string,string>) {
   const [original,setOriginal]=useState(0);
   const [selected,setSelected]=useState(0);
   const [status,setStatus]=useState("");
@@ -23,6 +23,8 @@ export function useVideoQuality(video:RefObject<HTMLVideoElement|null>,src:strin
     setSelected(height);
     setStatus("");
     if (!height) return switchTo(src);
+    // Uploaded videos already have their smaller copies; only the local admin prepares them on demand.
+    if (urls) return switchTo(urls[height]);
     const controller=new AbortController();
     pending.current=controller;
     const url=src+"/quality/"+height;
@@ -72,6 +74,6 @@ export function useVideoQuality(video:RefObject<HTMLVideoElement|null>,src:strin
     setStatus("Switched back to original quality.");
   }
 
-  const options=src.startsWith("http://127.0.0.1:3011/streams/")?heights.filter(h=>h<original):[];
+  const options=heights.filter(h=>h<original && (urls ? urls[h] : src.startsWith("http://127.0.0.1:3011/streams/")));
   return {original,selected,source,status,options,choose,loaded,restore};
 }

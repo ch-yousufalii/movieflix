@@ -4,7 +4,7 @@ import { DiscoverPage } from "@/_components/discover-page";
 
 export const metadata: Metadata = {
   title: "TV Series Online · Trailers, Episodes & Cast",
-  description: "Watch TV shows and web series online free, in Hindi dubbed and other languages. Seasons, episodes, trailers and cast for every series.",
+  description: "Discover TV shows with seasons, episodes, trailers and cast. Watch selected series online for free.",
   alternates: { canonical: "/tv" },
 };
 

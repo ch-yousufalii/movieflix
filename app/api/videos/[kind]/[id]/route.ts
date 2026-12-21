@@ -35,6 +35,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
     url: await getSignedUrl(store.client, new GetObjectCommand({
       Bucket: store.Bucket, Key: `streams/${v.key}/video`, ResponseContentType: v.mime,
     }), { expiresIn: 6 * 3600 }),
+    qualityUrls: Object.fromEntries(await Promise.all(v.qualities.map(async (h) => [h, await getSignedUrl(store.client, new GetObjectCommand({
+      Bucket: store.Bucket, Key: `streams/${v.key}/${h}p`, ResponseContentType: "video/mp4",
+    }), { expiresIn: 6 * 3600 })]))),
     tracks: v.tracks,
     trackUrls: Object.fromEntries(v.tracks.map((l) => [l, `/api/videos/${kind}/${id}?track=${v.key}&lang=${l}`])),
   })));

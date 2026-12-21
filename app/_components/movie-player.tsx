@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { parseYouTubeId, youtubeEmbedUrl, youtubeThumb } from "@/_lib/youtube";
 import { useVideoQuality } from "./use-video-quality";
+import { PlayerMenu } from "./player-menu";
 import styles from "./movie-player.module.css";
 
 const icons = {
@@ -25,7 +26,7 @@ function clock(seconds:number) {
   return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].slice(n>=3600?0:1).map((v,i)=>String(v).padStart(i?2:1,"0")).join(":");
 }
 
-type Props={title:string;src:string;poster?:string|null;tracks?:string[];trackUrls?:Record<string,string>;embedded?:boolean;adPreview?:boolean;watch?:boolean};
+type Props={title:string;src:string;poster?:string|null;tracks?:string[];trackUrls?:Record<string,string>;qualityUrls?:Record<string,string>;embedded?:boolean;adPreview?:boolean;watch?:boolean};
 const language=new Intl.DisplayNames(["en"],{type:"language"});
 const pauseLimit=5*60*1000;
 const speeds=[0.5,0.75,1,1.25,1.5,1.75,2];
@@ -34,13 +35,13 @@ export function MoviePlayer(props:Props) {
   return <Player key={props.src} {...props}/>;
 }
 
-function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=false,watch=false}:Props) {
+function Player({src,title,poster,tracks=[],trackUrls,qualityUrls,embedded=false,adPreview=false,watch=false}:Props) {
   const youtube=embedded ? parseYouTubeId(src) : null;
   const box=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null);
   const frame=useRef<HTMLDivElement>(null);
   const yt=useRef<YT.Player|null>(null);
-  const quality=useVideoQuality(video,src);
+  const quality=useVideoQuality(video,src,qualityUrls);
   const [started,start]=useState(!embedded);
   const [remaining,setRemaining]=useState(0);
   const previewPending=useRef(adPreview);
@@ -274,7 +275,7 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
         <progress aria-hidden="true" max={7} value={7-remaining} />
       </div>}
       {!showingAd && (!started || !embedded) && !error && <>
-        <div className={styles.shade}/>
+        <div className={styles.shade} data-paused={ready && !playing && !waiting}/>
         <div className={styles.identity}><strong>MOVIE<span>FLIX</span></strong><span>{title}</span></div>
         {!playing && !waiting && <button className={styles.center} aria-label={"Play "+title} onClick={()=>{box.current?.focus({preventScroll:true});toggle();}}><Icon name="play"/></button>}
       </>}
@@ -305,16 +306,15 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
               {tracks.map(code=><option value={code} key={code}>{language.of(code)}</option>)}
             </select>
           </label>}
-          {quality.options.length>0 && <select aria-label="Video quality" title="Video quality" className={styles.quality}
-            value={quality.selected} onChange={e=>void quality.choose(Number(e.target.value))}>
-            <option value={0}>Original ({quality.original}p)</option>
-            {quality.options.map(h=><option key={h} value={h}>{h}p</option>)}
-          </select>}
-          {rates.length>1 && <select aria-label="Playback speed" value={rate} onChange={e=>{
-            const speed=+e.target.value;
-            if(video.current)video.current.playbackRate=speed;
-            yt.current?.setPlaybackRate(speed);setRate(speed);
-          }}>{rates.map(speed=><option key={speed} value={speed}>{speed}×</option>)}</select>}
+          {quality.options.length>0 && <PlayerMenu label="Quality" value={quality.selected}
+            text={(quality.selected || quality.original)+"p"} onChange={h=>void quality.choose(h)}
+            options={[{value:0,label:"Original ("+quality.original+"p)"},...quality.options.map(h=>({value:h,label:h+"p"}))]}/>}
+          {rates.length>1 && <PlayerMenu label="Speed" value={rate} text={rate+"×"}
+            options={rates.map(speed=>({value:speed,label:speed===1?"Normal":speed+"×"}))}
+            onChange={speed=>{
+              if(video.current)video.current.playbackRate=speed;
+              yt.current?.setPlaybackRate(speed);setRate(speed);
+            }}/>}
           {youtube && <button title="Use YouTube quality and captions" aria-label="Use YouTube quality and captions" onClick={()=>setFallback(true)}>YT ⚙</button>}
           <button aria-label={full?"Exit fullscreen":"Fullscreen"} onClick={fullscreen}><Icon name={full?"exit":"full"}/></button>
         </div>

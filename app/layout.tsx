@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: SEO.description,
   keywords: SEO.keywords,
   applicationName: SITE_NAME,
-  openGraph: { siteName: SITE_NAME, type: "website" },
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
 };
 

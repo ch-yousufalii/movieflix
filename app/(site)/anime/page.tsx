@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { DiscoverPage } from "@/_components/discover-page";
 
 export const metadata: Metadata = {
-  title: "Watch Anime Online Free · Hindi Dubbed Anime",
-  description: "Watch anime series and films online free, including Hindi dubbed anime. Trailers, episodes, ratings and cast for every title.",
+  title: "Watch Anime in English Online",
+  description: "Discover anime series and films, with trailers, episodes, ratings and cast. Watch selected titles online for free.",
   alternates: { canonical: "/anime" },
 };
 

@@ -16,8 +16,8 @@ export async function generateMetadata(props: PageProps<"/movie/[id]">): Promise
   // "Watch online free" only for titles people can actually play here; the rest are info pages.
   const playable = !!watchLinks[`movie:${d.id}`];
   const name = d.year ? `${d.title} (${d.year})` : d.title;
-  const title = playable ? `Watch ${name} Online Free · Hindi & Other Dubs` : `${name}: Trailer, Cast & Reviews`;
-  const lead = playable ? `Watch ${d.title} online free on ${SITE_NAME}, in Hindi and other dubs. ` : `${d.title}: trailer, cast, ratings and reviews. `;
+  const title = playable ? `Watch ${name} Online Free` : `${name}: Trailer, Cast & Reviews`;
+  const lead = playable ? `Watch ${d.title} online free on ${SITE_NAME}. ` : `${d.title}: trailer, cast, ratings and reviews. `;
   const description = (lead + (d.overview || "")).slice(0, 160);
   const image = tmdbImage(d.backdropPath, "w1280");
   return {

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 export type Embed = {
   path:string; id:number; kind:"movie"|"tv"; title:string; provider:string; url:string;
-  tracks?:string[]; trackUrls?:Record<string,string>; episodeId?:number; seasonNumber?:number; episodeNumber?:number;
+  tracks?:string[]; trackUrls?:Record<string,string>; qualityUrls?:Record<string,string>; episodeId?:number; seasonNumber?:number; episodeNumber?:number;
 };
 
 export function EmbeddedTitle({id,kind,children,poster,localStreams,guide,adPreview}:{adPreview:boolean;guide:Guide;localStreams:boolean;poster?:string|null;id:number;kind:"movie"|"tv";children:React.ReactNode}) {

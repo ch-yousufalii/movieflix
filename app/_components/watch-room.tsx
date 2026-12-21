@@ -70,7 +70,7 @@ export function WatchRoom({guide,entries,poster,local,href,adPreview}:{adPreview
         <span>Episodes</span>
       </button>}
     </div>
-    <WatchLayout preview={adPreview} player={current ? <MoviePlayer watch adPreview={adPreview} embedded={!current.tracks} tracks={current.tracks} trackUrls={current.trackUrls} src={current.url} title={current.title} poster={tmdbImage(still,"w1280") ?? poster}/> :
+    <WatchLayout preview={adPreview} player={current ? <MoviePlayer watch adPreview={adPreview} embedded={!current.tracks} tracks={current.tracks} trackUrls={current.trackUrls} qualityUrls={current.qualityUrls} src={current.url} title={current.title} poster={tmdbImage(still,"w1280") ?? poster}/> :
         <p>This video is unavailable. <a href={href}>Return to title</a></p>}>
       {series && <section ref={guideRef} className={styles.guide} aria-label="Episode list">
         <div className={styles.picker}>

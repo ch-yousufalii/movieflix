@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { DiscoverPage } from "@/_components/discover-page";
 
 export const metadata: Metadata = {
-  title: "Watch Free Movies Online · Hindi Dubbed & More",
-  description: "Browse and watch free movies online in Hindi dubbed and other languages. Filter by genre, year and rating, with trailers and cast for every film.",
+  title: "Watch Movies in English Online Free",
+  description: "Browse movies and watch selected titles in English online for free. Filter by genre, year and rating, with trailers and cast for every film.",
   alternates: { canonical: "/movies" },
 };
 

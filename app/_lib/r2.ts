@@ -2,7 +2,7 @@ import { HeadObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/clie
 
 const TYPES = new Set(["video/mp4", "video/webm", "video/x-matroska", "video/x-msvideo"]);
 export type Video = {
-  key: string; uploaded: number; bytes: number; mime: string; tracks: string[];
+  key: string; uploaded: number; bytes: number; mime: string; tracks: string[]; qualities: number[];
   kind: string; id: number; title: string; seasonNumber?: number; episodeId?: number; episodeNumber?: number;
 };
 
@@ -20,13 +20,15 @@ export function r2() {
 async function inventory({ client, Bucket }: NonNullable<ReturnType<typeof r2>>) {
   const files: { key: string; uploaded: number; bytes: number }[] = [];
   const tracks = new Map<string, string[]>();
+  const copies = new Map<string, { height: number; bytes: number }[]>();
   let token: string | undefined;
   do {
     const page = await client.send(new ListObjectsV2Command({ Bucket, Prefix: "streams/", ContinuationToken: token }));
     for (const file of page.Contents ?? []) {
-      const match = file.Key?.match(/^streams\/([0-9a-f-]{36})\/(video|([a-z]{2,3})\.vtt)$/);
+      const match = file.Key?.match(/^streams\/([0-9a-f-]{36})\/(video|(\d{3,4})p|([a-z]{2,3})\.vtt)$/);
       if (!match || !file.Size) continue;
-      if (match[3]) tracks.set(match[1], [...(tracks.get(match[1]) ?? []), match[3]]);
+      if (match[4]) tracks.set(match[1], [...(tracks.get(match[1]) ?? []), match[4]]);
+      else if (match[3]) copies.set(match[1], [...(copies.get(match[1]) ?? []), { height: Number(match[3]), bytes: file.Size }]);
       else files.push({ key: match[1], uploaded: file.LastModified?.getTime() ?? 0, bytes: file.Size });
     }
     token = page.NextContinuationToken;
@@ -36,7 +38,9 @@ async function inventory({ client, Bucket }: NonNullable<ReturnType<typeof r2>>)
     const head = await client.send(new HeadObjectCommand({ Bucket, Key: `streams/${key}/video` }));
     try {
       const item = JSON.parse(Buffer.from(head.Metadata!.movieflix, "base64").toString("utf8"));
-      return TYPES.has(item.mime) ? { ...item, key, uploaded, bytes, tracks: tracks.get(key) ?? [] } as Video : null;
+      const smaller = copies.get(key) ?? [];
+      return TYPES.has(item.mime) ? { ...item, key, uploaded, bytes: bytes + smaller.reduce((sum, c) => sum + c.bytes, 0),
+        tracks: tracks.get(key) ?? [], qualities: smaller.map((c) => c.height) } as Video : null;
     } catch {
       return null;
     }

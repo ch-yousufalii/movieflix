@@ -7,7 +7,7 @@ import { watchLinks } from "@/_lib/films";
 
 export const metadata: Metadata = {
   title: "New & Popular Movies and Shows · Watch Online Free",
-  description: "The newest and most popular movies, TV shows and anime this week, with trailers. Watch online free in Hindi and other dubs.",
+  description: "The newest and most popular movies, TV shows and anime this week, with trailers. Watch selected titles in English online for free.",
   alternates: { canonical: "/new" },
 };
 

@@ -141,6 +141,7 @@ export function DetailView({
                   )}
                   </EmbeddedTitle>
                 </div>
+                <AdSlot id="detail-under-actions" className="hidden pt-4 xl:block" />
               </div>
             </div>
             <div className="space-y-5">

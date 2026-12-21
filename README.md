@@ -1,101 +1,62 @@
 # MovieFlix
 
-Streaming site for a licensed library at **movieflix.xyz**, plus the owner's dashboard. The spec is [PRD.md](PRD.md).
-
-The public site shows the whole TMDB catalogue (movies, TV shows with seasons and episodes, trailers, cast and person pages) in a Netflix-style layout. **Watch** appears only on titles the owner has uploaded and published.
-
-The owner adds a playable title in four steps: **search TMDB → pick the match → upload the compressed MP4 → verify, tick the licence, publish.** Video goes straight from the browser to Cloudflare R2. The Next.js server never handles video bytes; it only signs URLs.
+MovieFlix is a Next.js site for browsing movies, TV shows, and anime. TMDB provides search results, title details, trailers, and credits. Watch pages embed the YouTube videos listed in the playable catalogue.
 
 ## Local setup
 
-Needs Node 24, pnpm and Docker.
+Use Node.js 24 and pnpm.
 
 ```bash
-pnpm install
-cp .env.example .env
-pnpm hash-password '<password>'   # paste the ".env line" it prints into .env
-openssl rand -hex 32              # → SESSION_SECRET, and again → JOBS_SECRET
-# put your TMDB key in TMDB_API_KEY
-pnpm db:up                        # Postgres :5433 + an S3-compatible stand-in for R2 on :9000
-pnpm db:migrate
-pnpm storage:setup                # creates local buckets + CORS
+pnpm install --frozen-lockfile
+cp .env.example .env.local
 pnpm dev
 ```
 
-For local storage, set `R2_ENDPOINT=http://localhost:9000`, `R2_ACCESS_KEY_ID=movieflix`, `R2_SECRET_ACCESS_KEY=movieflix-local-secret` and `R2_BUCKET=movieflix-videos`.
+In `.env.local`, set `TMDB_READ_TOKEN` to your TMDB Read Access Token or `TMDB_API_KEY` to your v3 API key. When both are set, the app uses the read token. Open http://localhost:3000 and try searching for a title.
 
-> Next.js expands `$` in `.env` files even inside quotes, so the bcrypt hash needs every `$` written as `\$`. `pnpm hash-password` prints it that way. In a hosting dashboard, paste the raw hash.
+For production, configure the TMDB credential in the hosting dashboard and set `NEXT_PUBLIC_SITE_URL` to the canonical site URL. The current app runs with TMDB credentials and the checked-in catalogue.
 
-## Going live on movieflix.xyz
+## Playable catalogue
 
-1. **Database:** create a Neon project, then run `DATABASE_URL=<neon url> pnpm db:migrate`.
-2. **R2:** in Cloudflare, create the private bucket `movieflix-videos`. Keep public access and `r2.dev` off. Create an API token scoped to that bucket with *Object Read & Write*. Then run `pnpm storage:setup` with those values to apply CORS: PUT from your site, ETag exposed. Create a second bucket, `movieflix-backups`, with its own token for backups.
-3. **Hosting:** import the repo in Vercel and set every variable from `.env.example` with production values. Leave `R2_ENDPOINT` empty; it's only for the local stand-in. Use `NEXT_PUBLIC_SITE_URL=https://movieflix.xyz`.
-4. **Domain:** add `movieflix.xyz` to the Vercel project and point the registrar's DNS at Vercel as instructed there.
-5. **Scheduled jobs:** in GitHub repository secrets set `SITE_URL`, `JOBS_SECRET`, and the backup secrets listed in `.github/workflows/backup.yml`.
-6. **Before launch:** add the approved TMDB logo and your final terms and privacy text to `/about` (marked `TODO`), and read TMDB's API terms and Cloudflare's service terms (see PRD → Legal).
+Edit `app/_data/youtube-films.json` to change which titles have a Watch page. Run `pnpm sync-films` to regenerate `app/_data/films.json` from TMDB. Review the changes to both files before committing them.
 
-Vercel Hobby is for non-commercial use only. Keep `NEXT_PUBLIC_ADS_ENABLED=false` until you have a TMDB commercial licence and a host plan that allows ads.
+## Project layout
 
-## Scripts
-
-| Command | What it does |
+| Path | Purpose |
 | --- | --- |
-| `pnpm dev` / `pnpm build` / `pnpm start` | Next.js |
-| `pnpm typecheck` · `pnpm lint` · `pnpm test` | TypeScript, ESLint, Vitest unit tests |
-| `pnpm test:e2e` | Builds must exist (`pnpm build`). Runs Playwright against a separate `movieflix_test` database, local storage and real TMDB. Needs `E2E_ADMIN_PASSWORD` and `JOBS_SECRET` in the shell. |
-| `pnpm db:up` / `pnpm db:down` | Local Postgres + S3 stand-in |
-| `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:studio` | Drizzle migrations |
-| `pnpm storage:setup` | Bucket CORS (and local buckets) |
-| `pnpm hash-password '<pw>'` | Admin password hash |
-| `pnpm prepare-video <file\|folder\|zip> [--lang hin]` | Converts any video (HEVC, MKV, AC3/DTS audio, a .zip) to an upload-ready MP4 in `./ready`: H.264 + AAC, fast start. Copies streams that are already right. Needs ffmpeg and unzip. |
+| `app/(site)/` | Public pages, including search, title details, and Watch pages |
+| `app/_components/` | Shared UI |
+| `app/_lib/catalogue.ts` | Cached TMDB searches, listings, and detail queries |
+| `app/_lib/tmdb.ts` | Server-side TMDB client |
+| `app/_lib/films.ts` | Playable catalogue and Watch links |
+| `scripts/sync-films.mjs` | Playable catalogue sync |
 
-## How it fits together
+## Checks
 
-| Area | Where |
-| --- | --- |
-| Schema (all PRD tables + rate limits) | `src/db/schema.ts`, migrations in `drizzle/` |
-| Upload pipeline: init, parts, complete, verify, confirm, publish | `src/lib/pipeline.ts`, browser side `src/lib/uploader.ts` |
-| MP4 inspection (same code in browser and server) | `src/lib/mp4.ts` |
-| TMDB client, file-name matching | `src/lib/tmdb.ts`, `src/lib/matching.ts`, `src/lib/importer.ts` |
-| Signed play URLs, rate limit, play events | `src/lib/play.ts`, `src/app/api/play/` |
-| Public catalogue pages (TMDB data cached on our server) | `src/app/(site)/`, data in `src/lib/catalogue.ts`, UI in `src/components/` |
-| Admin dashboard | `src/app/b62125458/` (served at `/b62125458`), components in `src/components/admin/` |
-| 404 for unpublished titles, admin gate | `src/proxy.ts` |
-| Health report, nightly check | `src/lib/health.ts`, `/api/jobs/*`, `.github/workflows/jobs.yml` |
-| Security headers (CSP, HSTS) | `next.config.ts` |
-| Media sources: Internet Archive, Jellyfin, Plex, Radarr, Sonarr, unified catalogue | `src/lib/sources/`, admin at `/b62125458/sources`, design and test record in [docs/media-sources-architecture.md](docs/media-sources-architecture.md) |
-| Google Tag Manager, GA4, Google Ads (public pages only) | `src/components/google-tags.tsx`, ids in `src/lib/site.ts` |
+Run `pnpm lint`, `pnpm typecheck`, and `pnpm test` before submitting changes. Run `pnpm build` to verify the production build.
 
-## Media sources
+## Local admin
 
-Set `SOURCES_ENCRYPTION_KEY` (`openssl rand -hex 32`) in `.env` and in Vercel, then add sources at `/b62125458/sources`.
+Set `LOCAL_ADMIN_ENABLED=true` in the ignored `.env.local`, run `pnpm build`, then `pnpm start:local`. Open http://127.0.0.1:3000/admin. This password-free build must stay on loopback. Do not publish its build directory. Vercel builds disable the page. Catalogue figures come from the build and change after a rebuild.
 
-- **Internet Archive:** no key. Sync, then for each film: confirm the TMDB match (review queue), check the licence yourself and write down the evidence, choose the video file, switch playback on. archive.org's licence field is what the uploader typed; it is never enough on its own.
-- **Jellyfin:** server URL plus a username and password (exchanged for a token) or an API key.
-- **Plex:** "Sign in with Plex" opens plex.tv; approve, then pick the server's remote address.
-- **Radarr / Sonarr:** server URL and API key (Settings → General).
+For visitor reports, enable the Google Analytics Data API and give a service account Viewer access to the Movieflix GA4 property. Set `GA4_PROPERTY_ID` to the numeric property ID and `GOOGLE_APPLICATION_CREDENTIALS` to an absolute path outside the project containing the service account JSON. Never put the key under public or in a NEXT_PUBLIC variable.
 
-Servers must be reachable from the internet over https. For local testing against servers on your machine, set `SOURCES_ALLOW_PRIVATE_HOSTS=true` (ignored in production). Only Internet Archive items can play for visitors; Jellyfin, Plex, Radarr and Sonarr add catalogue and inventory data.
+Local production writes an aggregate report at startup and every 18 hours while running. Run `pnpm admin:reports` to refresh immediately after setup. Insights shows the previous 14 complete days in the property's timezone. The Refresh button reloads the saved report. Open tabs reload every 18 hours and may pause while the device sleeps. No scheduled Vercel function is used.
 
-## Runbook
+### Encrypted scheduled reports
 
-**Nightly check went red.** Open `/b62125458/health`. A title in *error* had its active object go missing or change size, and it is hidden from the site. Upload the original file again on that title's page, verify it, confirm the test playback, and publish. Activating a verified video clears the error.
+The Movieflix GA4 workflow on main checks every six hours and produces one encrypted snapshot per 18-hour UTC window. Manual dispatch always generates a new snapshot. Scheduled jobs can be delayed by GitHub. The private service account is stored in the Actions secret `GA4_VIEWER_JSON`. The public recipient certificate in `.github/ga4` encrypts reports before upload. Artifacts expire after three days. Keep the matching private key outside the repository at `~/.config/movieflix/report.key`.
 
-**Replace a video.** On the title page, choose the new MP4. The current video keeps playing while the new one uploads and verifies. When you confirm the test playback, the new object becomes active and the old object is deleted. Objects are never overwritten.
+With `GA4_EXTERNAL_REPORTS=true`, local production uses gh, unzip and OpenSSL to download and decrypt the latest report at startup and every 18 hours. If that fails or the snapshot is over 20 hours old, local production requests GA4 directly. The local server must stay bound to loopback. Never commit or deploy the decrypted JSON. Running `pnpm admin:reports` still fetches directly from GA4.
 
-**Rotate the R2 token.** Create a new bucket-scoped token in Cloudflare, update `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in Vercel, and redeploy. Then delete the old token. Play URLs signed with the old token stop working, and the player fetches fresh ones on its own.
+### Upload Streams
 
-**Rotate the TMDB key.** Put the new key in `TMDB_API_KEY` (or `TMDB_READ_TOKEN`) and redeploy. Stored data keeps the site running while you do this.
+With FFmpeg's ffprobe installed, open http://127.0.0.1:3000/admin?view=upload-streams after starting local production. The static admin uses a separate loopback service on port 3011 to search TMDB and receive a selected video. For TV shows, choose View seasons, select a season (including Specials if present), then find the episode row. Each upload stores the TMDB series, season and episode IDs alongside the season and episode numbers. Use Browse video on the movie or episode row, optionally choose Browse subtitles and set its language, then click Upload. If automatic retries fail, Retry keeps the file selection until you leave the results. The R2 percentage updates as each part completes. Continue a season from Uploaded streams after reopening the dashboard. Replace video preserves existing subtitle tracks. The service stages the video under `.media-import/streams/` for validation and removes the temporary copy after transfer. It stores the private video and TMDB metadata in R2. Browser previews depend on codec support. Expand Subtitles to add one UTF-8 SRT or WebVTT file per language (2 MB maximum). The preview player reads the converted WebVTT tracks from R2. Use View title to test local playback. Select CC to choose a language or turn captions off. The local player gives R2 priority over a saved link for the same movie or episode. Private uploads do not change the public catalogue.
 
-**Restore the database.** Download a dump from the backup bucket (`db/movieflix-<date>.dump`) and run `pg_restore --clean --no-owner -d "$DATABASE_URL" movieflix-<date>.dump`. Then run the nightly check from the Actions tab to confirm every object is still there.
+### Embed links and storage
 
-**Stray objects** on the health page are files in R2 with no database record, for example from a failed replacement. Delete them in the Cloudflare dashboard once you're sure.
+Use Admin → Embed Links to add or edit a YouTube, Google Drive or Vimeo URL for a movie or individual TV episode. The local helper writes public/stream-links.json. Title pages read that static file. To publish new links after deploying the player, include the updated catalogue in a new deployment. All links in this file are public. Use shareable video URLs only. Removing an override restores the original title controls.
 
-**A media source shows "auth expired".** Its token or API key was revoked or changed. Open the source and use *Replace credentials* (Plex: *Restart sign-in*).
+Green Edit link buttons identify existing catalogue movies and saved links. Reopen the editor to view or change a URL. Embedded players manage their own captions.
 
-**A media source sync stays "partial".** Large libraries take several runs; each run continues where the last stopped. Failed items are listed on the source's page.
-
-**Rotate `SOURCES_ENCRYPTION_KEY`.** Stored credentials become unreadable: after changing it, replace credentials on every connection.
-
-**Locked out of the admin.** Generate a new hash with `pnpm hash-password`, set `ADMIN_PASSWORD_HASH`, and redeploy. Changing `SESSION_SECRET` signs out every session.
+For local uploads, set R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in `.media-import/r2.env` with file permissions 600. Restrict the R2 credentials to Object Read & Write for the private bucket. Restart local production after rotating keys. The meter counts current object sizes in this bucket and refreshes every five minutes and after uploads. The service rejects uploads exceeding 10 GB in this bucket. This guard cannot cap account billing, other writers, pending multipart uploads, or requests.

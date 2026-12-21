@@ -1,0 +1,74 @@
+.player {
+  position:relative;isolation:isolate;container-type:inline-size;width:100%;overflow:hidden;
+  background:#050506;color:white;color-scheme:dark;border-radius:14px;
+  box-shadow:0 0 0 1px #ffffff20,0 12px 35px #0003;font:500 14px var(--font-geist-sans),system-ui,sans-serif;
+}
+.player:focus-visible,.player :is(button,input,select):focus-visible,.cc:focus-within{outline:2px solid #ff4350;outline-offset:-2px}
+.screen {position:relative;width:100%;aspect-ratio:16/9;max-height:70vh;background:black;overflow:hidden}
+.player .screen :is(video,iframe),.frame,.art,.shade {display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;object-fit:contain}
+.screen video {cursor:pointer}
+.screen video::cue {font-size:clamp(15px,3cqw,40px);background:#000c;color:#fff;font-family:system-ui,sans-serif}
+.art {background:#17080b radial-gradient(ellipse at top,#54050f50,transparent) center/cover no-repeat}
+.shade {pointer-events:none;background:linear-gradient(#000b,transparent 28%,transparent 62%,#000c);transition:opacity .25s}
+.identity {pointer-events:none;position:absolute;top:clamp(12px,3cqw,32px);left:3.5%;right:3.5%;display:flex;align-items:center;gap:15px;transition:opacity .25s;text-shadow:0 2px 8px #0009}
+.identity strong {font:italic 900 clamp(14px,2.1cqw,24px) var(--font-montserrat),sans-serif;letter-spacing:-.055em}
+.identity strong span {color:#ff1828}
+.identity>span,.name {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;font-size:clamp(12px,1.65cqw,17px);border-left:1px solid #fff6;padding-left:15px}
+.player button {display:grid;place-items:center;flex-shrink:0;border:none;cursor:pointer;padding:0;color:#fff;background:transparent;transition:background .2s,transform .2s}
+.player button.center {display:grid;position:absolute;top:50%;left:50%;translate:-50% -50%;width:clamp(52px,8cqw,84px);aspect-ratio:1;border-radius:50%;background:var(--brand);box-shadow:0 0 0 7px #ffffff23,0 8px 40px #0008}
+.player button.center:hover {transform:scale(1.08);color:#fff;background:#fc1421}
+.center svg {width:45%;height:45%;margin-left:4%}
+.controls {position:relative;padding:8px 2% 10px;background:#101013;color:white;transition:opacity .25s}
+.player[data-embed=false] .controls {position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#000c);padding-top:20px}
+.player[data-idle=true] :is(.identity,.controls,.shade) {opacity:0;pointer-events:none}
+.player[data-idle=true] video {cursor:none}
+.buttons {display:flex;gap:clamp(2px,.6cqw,10px);align-items:center;min-height:36px}
+.player .buttons button,.player .buttons select,.player .buttons label {display:grid;place-items:center;width:40px;height:40px;border-radius:8px;font-size:13px;font-weight:650;color:white}
+.player .buttons button:hover,.buttons label:hover,.buttons select:hover {color:white!important;background:#fff2}
+.player .buttons select {appearance:none;border:0;cursor:pointer;width:auto;min-width:46px;padding:0 3px;text-align:center;background:none}
+.buttons option {color:white;background:#16161a}
+.player .buttons .cc {cursor:pointer;position:relative;width:29px;height:22px;border:1.5px solid;border-radius:5px;margin-inline:5px;font-size:12px}
+.player .buttons .cc[data-on=true] {background:var(--brand);border-color:var(--brand)}
+.player .cc select {position:absolute;inset:0;opacity:0;width:100%;min-width:0;height:100%}
+.space {flex:1}
+.time {font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:.6cqw}
+.time span {color:#ccc}
+.volume,.timeline {accent-color:#f20d1b;cursor:pointer}
+.volume {width:8cqw}
+.timeline {display:block;appearance:none;width:100%;height:20px;background:linear-gradient(#f20d1b,#f20d1b) left center no-repeat,linear-gradient(#ffffff50,#ffffff50) left center no-repeat}
+.timeline::-webkit-slider-thumb {appearance:none;width:13px;height:13px;border-radius:50%;background:#ff1423}
+.timeline::-moz-range-thumb {width:13px;height:13px;border:none;border-radius:50%;background:#ff1423}
+.player:fullscreen {display:flex;flex-direction:column;border-radius:0;height:100%;background:#000}
+.player:fullscreen .screen {height:100%;min-height:0;max-height:none;flex:1;aspect-ratio:auto}
+.failure {position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+.spinner {width:16px;height:16px;border-radius:50%;border:2px solid #fff5;border-top-color:var(--brand);animation:spin 1s linear infinite}
+@keyframes spin {to {transform:rotate(360deg)}}
+@container (max-width:560px){
+  .volume,.spinner {display:none}
+  .buttons {gap:0}
+  .player .buttons button {width:32px;height:35px}
+  .buttons svg {width:19px}
+  .time {font-size:11px}
+  .player .buttons select {min-width:36px;font-size:11px}
+  .player .buttons .cc {width:24px;margin:0 2px}
+  .controls {padding-bottom:3px}
+  .screen {min-height:180px}
+}
+@container (max-width:370px){.time span {display:none}.player .buttons button {width:29px}}
+.player[data-captions=true] .controls {position:relative;inset:auto;background:#101013;padding-top:4px}
+.player[data-captions=true] .shade {background:linear-gradient(#0009,transparent 30%)}
+.player[data-captions=true] .identity {opacity:0}
+.player .buttons button[title^="Use YouTube"] {width:48px;font-size:11px;white-space:nowrap}
+.player .buttons .cc select {appearance:auto;min-width:100%;width:100%;height:100%;padding:0}
+.player .buttons .cc {touch-action:manipulation}
+@container (max-width:340px){.player .buttons button[title^="Use YouTube"]{width:36px;font-size:10px}}
+.qualityStatus {position:absolute;right:2%;bottom:76px;background:#101013ed;padding:6px 10px;border-radius:6px;font-size:12px;pointer-events:none}
+.player .buttons select.quality {appearance:auto;width:auto;background:#ffffff17;border-radius:6px;height:30px;padding-inline:6px}
+@container (max-width:680px){
+  .volume,.time span {display:none}
+  .player .buttons select.quality {font-size:11px;padding-inline:2px}
+}
+@container (max-width:420px){
+  .buttons button:is([aria-label="Back 10 seconds"],[aria-label="Forward 10 seconds"]) {display:none}
+}
+@container (max-width:330px){.time {display:none}}

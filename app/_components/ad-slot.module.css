@@ -1,0 +1,45 @@
+.slot {
+  container-type: inline-size;
+  min-width: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.slot > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 4px 12px;
+  margin-inline: auto;
+  max-width: 100%;
+  border-radius: 6px;
+  background: #1559bc;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.slot > div::after, .slot span + span {font-weight: 400; color: #dcecff}
+.banner {width: 320px; height: 50px}
+.banner::after {content: "320 × 50"}
+@container (width < 320px) {
+  .banner::after {content: "Compact"}
+}
+@container (min-width: 468px) {
+  .banner {width: 468px; height: 60px}
+  .banner::after {content: "468 × 60"}
+}
+@container (min-width: 728px) {
+  .banner {width: 728px; height: 90px}
+  .banner::after {content: "728 × 90"}
+}
+.native {width: 960px; height: clamp(88px, 14cqw, 140px)}
+.rectangle {width: 300px; height: 250px}
+.rectangle::after {content: "300 × 250"}
+.rail, .tall {width: 160px; flex-direction: column}
+.rail {height: 300px}
+.rail::after {content: "160 × 300"}
+.tall {height: 600px}
+.tall::after {content: "160 × 600"}
+:global(body:has(dialog[open])) .slot {display: none}

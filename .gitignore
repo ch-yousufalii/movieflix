@@ -48,3 +48,8 @@ next-env.d.ts
 
 # pnpm prepare-video output
 /ready/
+
+# Local Radarr and Sonarr importer, credentials, and application data
+/.media-import/
+
+/public/local-traffic.json*

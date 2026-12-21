@@ -1,0 +1,30 @@
+[
+  {
+    "tmdbId": 20529,
+    "kind": "movie",
+    "playback": {
+      "provider": "internet-archive",
+      "identifier": "Sita_Sings_the_Blues",
+      "credit": "Sita Sings the Blues by Nina Paley",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "rightsUrl": "https://www.sitasingstheblues.com/watch.html"
+    }
+  },
+  {
+    "tmdbId": 15768,
+    "kind": "tv",
+    "playback": {
+      "provider": "youtube-playlists",
+      "seasons": [
+        { "number": 1, "playlistId": "PL5wBMT6Z03J6mzp6UD2TNtWpYo3Bh5ULA" },
+        { "number": 2, "playlistId": "PL5wBMT6Z03J4f86rQC6TtFp_MmfArga7S" },
+        { "number": 3, "playlistId": "PL5wBMT6Z03J7L9oyvVZT14-xMT9RanZr_" },
+        { "number": 4, "playlistId": "PL5wBMT6Z03J4NcMx2iIs2fr4_-elWrjRY" },
+        { "number": 5, "playlistId": "PL5wBMT6Z03J5vmS5Bi_Qj67_ZKUchBsrG" },
+        { "number": 6, "playlistId": "PL5wBMT6Z03J5OeVPFYR3gxtFME_hppiLA" }
+      ],
+      "rightsUrl": "https://www.youtube.com/@TheGuild/playlists"
+    }
+  }
+]

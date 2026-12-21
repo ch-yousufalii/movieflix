@@ -13,9 +13,9 @@ No account is needed. Not every title listed can be watched.
 
 ## The admin can
 
-At `team.movieflix.xyz` the admin signs in to see the title and upload counts, storage used and the list of uploaded videos. Set the emails and password with `node scripts/set-admin.mjs`, then redeploy.
+At `team.movieflix.xyz` the signed-in admin gets the same dashboard as on the computer: catalogue, insights, uploads and video links. Uploading needs a CORS rule on the R2 bucket that allows PUT from that address. Visitor reports need `GA4_PROPERTY_ID` and `GA4_SERVICE_ACCOUNT_JSON` in Vercel. Set the emails and password with `node scripts/set-admin.mjs`, then redeploy.
 
-The other tools run only on the owner's computer.
+Smaller quality copies are made on the computer with `scripts/add-qualities.mjs`.
 
 - See catalogue figures and visitor reports
 - Add or change YouTube, Google Drive and Vimeo links for movies and TV episodes

@@ -6,13 +6,13 @@ import styles from "./admin.module.css";
 type Usage = {state:"ready"; bucket:string; used:number; allowance:number} | {state:"unavailable"|"account"|"disconnected"};
 const gb = (bytes:number) => bytes>0 && bytes<1e6 ? Math.ceil(bytes/1000)+" KB" : bytes>0 && bytes<1e9 ? (bytes/1e6).toFixed(1)+" MB" : (bytes/1e9).toFixed(2) + " GB";
 
-export function Storage() {
+export function Storage({api}:{api:string}) {
   const [usage,setUsage] = useState<Usage>();
   useEffect(()=>{
     const controller = new AbortController();
     async function read() {
       try {
-        const res = await fetch("http://127.0.0.1:3011/storage",{signal:controller.signal,cache:"no-store"});
+        const res = await fetch(api+"/storage",{signal:controller.signal,cache:"no-store"});
         if (!res.ok) throw new Error();
         setUsage(await res.json());
       } catch {
@@ -23,7 +23,7 @@ export function Storage() {
     const timer = setInterval(read, 5 * 60 * 1000);
     window.addEventListener("r2changed",read);
     return ()=>{window.removeEventListener("r2changed",read);controller.abort();clearInterval(timer);};
-  },[]);
+  },[api]);
   return <div className={styles.storage} title="Current bucket size. The app limits uploads to 10 GB. Other buckets, incomplete uploads and request costs are excluded.">
     <div>
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><path d="M3 14 6 5h12l3 9M3 14h18v6H3zM6 17h2m2 0h2"/></svg>

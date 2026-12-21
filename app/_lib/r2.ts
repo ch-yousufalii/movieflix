@@ -17,7 +17,7 @@ export function r2() {
   return { client, Bucket: R2_BUCKET };
 }
 
-async function inventory({ client, Bucket }: NonNullable<ReturnType<typeof r2>>) {
+export async function inventory({ client, Bucket }: NonNullable<ReturnType<typeof r2>>) {
   const files: { key: string; uploaded: number; bytes: number }[] = [];
   const tracks = new Map<string, string[]>();
   const copies = new Map<string, { height: number; bytes: number }[]>();

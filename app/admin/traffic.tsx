@@ -17,12 +17,12 @@ type Traffic = {
   dates: [string, number][];
 };
 
-export function useTraffic() {
+export function useTraffic(url: string) {
   const [data, setData] = useState<Traffic>();
   const [message, setMessage] = useState("Reading local report…");
   const refresh = useCallback(async () => {
     try {
-      const res = await fetch("/local-traffic.json", {cache:"no-store"});
+      const res = await fetch(url, {cache:"no-store"});
       if (!res.ok) throw new Error();
       const result = await res.json();
       if (result.updated) {
@@ -35,7 +35,7 @@ export function useTraffic() {
     } catch {
       setMessage("Could not load the local report");
     }
-  }, []);
+  }, [url]);
   useEffect(() => {
     const first = setTimeout(refresh, 0);
     const timer = setInterval(() => { if (location.search.includes("view=upload-streams")) void refresh(); else window.location.reload(); }, 18 * 60 * 60 * 1000);

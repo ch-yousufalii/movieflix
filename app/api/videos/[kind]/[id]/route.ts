@@ -1,6 +1,7 @@
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { r2, uploads, type Video } from "@/_lib/r2";
+import { savedLinks } from "@/_lib/saved-links";
 
 // Lists a title's uploaded videos and hands out temporary links, so the browser streams straight from R2.
 
@@ -13,7 +14,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
   const entries = new Map<string, Video>();
   for (const v of await uploads(store)) {
     if (v.kind !== kind || v.id !== Number(id)) continue;
-    entries.set(kind === "movie" ? `/movie/${id}` : `/tv/${id}/${v.seasonNumber}/${v.episodeId}`, v);
+    // The same paths as saved links, so an upload replaces a link for the same movie or episode.
+    entries.set(kind === "movie" ? `/movies/${id}` : `/tv/${id}/seasons/${v.seasonNumber}/episodes/${v.episodeId}`, v);
   }
 
   // Subtitles are served from this site, so the bucket needs no CORS rules.
@@ -41,5 +43,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
     tracks: v.tracks,
     trackUrls: Object.fromEntries(v.tracks.map((l) => [l, `/api/videos/${kind}/${id}?track=${v.key}&lang=${l}`])),
   })));
-  return Response.json(list, { headers: { "Cache-Control": "public, max-age=0, s-maxage=3600" } });
+  const links = (await savedLinks(store)).filter((l) => l.kind === kind && l.id === Number(id) && !entries.has(l.path));
+  return Response.json([...links, ...list], { headers: { "Cache-Control": "public, max-age=0, s-maxage=300" } });
 }

@@ -31,9 +31,9 @@ const mediaOrigin = "https://*.r2.cloudflarestorage.com";
 const siteCsp = csp
   .replace("script-src 'self' 'unsafe-inline'", `script-src 'self' 'unsafe-inline' ${googleScript}`)
   .replace(/img-src 'self' data: ([^;]*)/, `img-src 'self' data: $1 ${googleImg}`)
-  .replace(/connect-src 'self'/, `connect-src 'self' ${googleConnect} https://formspree.io`)
+  .replace(/connect-src 'self'/, `connect-src 'self' ${googleConnect} https://formspree.io ${mediaOrigin}`)
   .replace("frame-src https://www.youtube-nocookie.com", `frame-src 'self' https://www.youtube-nocookie.com ${googleFrame} https://movieflix-five-nu.vercel.app`)
-  + `; media-src 'self' ${mediaOrigin}`;
+  + `; media-src 'self' blob: ${mediaOrigin}`;
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },

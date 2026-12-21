@@ -7,8 +7,8 @@ import type { Title as Film } from "./stats";
 import { tmdbImage } from "@/_lib/site";
 import type { Embed } from "@/_components/embedded-title";
 import styles from "./admin.module.css";
+import { uploadToR2 } from "../team/upload";
 
-const api = "http://127.0.0.1:3011";
 type Season = {id:number; number:number; name:string; count:number};
 type Episode = {id:number; number:number; name:string; airDate:string|null; runtime:number|null; still:string|null; overview:string};
 type Target = {title:string; path:string; replace?:Stream};
@@ -111,7 +111,7 @@ function UploadFields({target,busy,upload,send,cancel}:{
   </div>;
 }
 
-function uploadVideo(target:Target,file:File,signal:AbortSignal,update:(stage:string,loaded?:number)=>void) {
+function uploadVideo(api:string,target:Target,file:File,signal:AbortSignal,update:(stage:string,loaded?:number)=>void) {
   return new Promise<Stream>((resolve,reject)=>{
     const xhr=new XMLHttpRequest();
     const job=crypto.randomUUID();
@@ -151,7 +151,9 @@ function uploadVideo(target:Target,file:File,signal:AbortSignal,update:(stage:st
   });
 }
 
-export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:boolean;films?:Film[]}) {
+export function Streams({api,site,active,embed=false,films=[]}: {api:string;site:string;active:boolean;embed?:boolean;films?:Film[]}) {
+  // A relative address is the online admin; the local one talks to the upload server on this computer.
+  const online=api.startsWith("/");
   const [links,setLinks] = useState<Embed[]>([]);
   function existing(path:string) {
     const entry=links.find(link=>link.path===path);
@@ -186,7 +188,7 @@ export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:bo
     if (!active || jobs.current.size) return;
     const abort = new AbortController();
     if (embed) {
-      fetch("/stream-links.json",{signal:abort.signal,cache:"no-store"}).then(async r=>{
+      fetch(online ? api+"/embeds" : "/stream-links.json",{signal:abort.signal,cache:"no-store"}).then(async r=>{
         if (!r.ok) throw new Error();
         setLinks(await r.json());
       }).catch(()=>{if (!abort.signal.aborted) setError("Could not load saved links.");});
@@ -198,7 +200,7 @@ export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:bo
       if (!jobs.current.size) setItems(records);
     }).catch(() => {if (!abort.signal.aborted) setError(offline);});
     return () => abort.abort();
-  }, [active,embed]);
+  }, [active,embed,api,online]);
 
   useEffect(() => {
     if (!uploading) return;
@@ -234,7 +236,7 @@ export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:bo
       if (!response.ok) return setError(data.error);
       setLinks(data);
       setPreview(remove ? "" : selection.path);
-      setNotice(selection.title + (remove ? " · Link removed locally." : " · Saved locally. Deploy the catalogue to publish."));
+      setNotice(selection.title + (online ? (remove ? " · Link removed." : " · Saved. Live on the site within 5 minutes.") : remove ? " · Link removed locally." : " · Saved locally. Deploy the catalogue to publish."));
       setTarget(undefined);
       setRemoving("");
       window.scrollTo(0,0);
@@ -313,7 +315,7 @@ export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:bo
           pump();
         });
         signal.throwIfAborted();
-        const saved=file ? await uploadVideo(target,file,signal,update) : target.replace!;
+        const saved=!file ? target.replace! : online ? await uploadToR2<Stream>(api,target.path,target.replace?.key,file,signal,update) : await uploadVideo(api,target,file,signal,update);
         if (file) {
           videoSaved=true;
           setItems(old=>[saved,...old.filter(x=>x.key!==saved.key)]);
@@ -370,7 +372,7 @@ export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:bo
         <span>Uploaded</span>
         <ul aria-label="Uploaded titles">
           {Array.from(uploadedTitles, ([href,name]) =>
-            <li key={href}><a href={href} target="_blank" rel="noopener">{name}</a></li>
+            <li key={href}><a href={site+href} target="_blank" rel="noopener">{name}</a></li>
           )}
         </ul>
       </div>}
@@ -388,7 +390,7 @@ export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:bo
           <button className={styles.primary} disabled={!!loading || !url.trim()}>Save link</button>
           <button type="button" className={styles.outline} disabled={!!loading} onClick={()=>{setTarget(undefined);setError("");}}>Cancel</button>
         </form>
-        <p>Links are public after deployment. Use videos you can share and allow embedding on Movieflix.</p>
+        <p>Links are public once published. Use videos you can share and allow embedding on Movieflix.</p>
       </div>}
       {loading && <p role="status">{loading}</p>}
       {error && <p role="alert">{error}</p>}
@@ -482,7 +484,7 @@ export function Streams({active,embed=false,films=[]}: {active:boolean;embed?:bo
       {links.map(link=><div key={link.path}>
         <div className={styles.savedLink}>
           <div><h3>{link.title}</h3><small>{link.provider} · TMDB {link.id}</small></div>
-          <a className={styles.outline} href={`/${link.kind}/${link.id}`} target="_blank" rel="noopener">View title ↗</a>
+          <a className={styles.outline} href={`${site}/${link.kind}/${link.id}`} target="_blank" rel="noopener">View title ↗</a>
           <button className={styles.outline} onClick={()=>setPreview(preview===link.path ? "" : link.path)}>{preview===link.path?"Close":"Preview"}</button>
           <button disabled={!!loading} className={styles.outline} onClick={()=>pick(link)}>Edit</button>
           {removing===link.path ? <>

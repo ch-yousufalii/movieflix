@@ -38,8 +38,12 @@ function currentTab() {
   return tabs.find(t => t.toLowerCase().replace(" ", "-") === new URLSearchParams(location.search).get("view")) ?? "Dashboard";
 }
 
-export function Catalogue({ films }: { films: Title[] }) {
-  const {data, message} = useTraffic();
+type Props = { films: Title[]; api?: string; account?: string };
+
+export function Catalogue({ films, api = "http://127.0.0.1:3011", account }: Props) {
+  // `account` is set only by the online admin at team.movieflix.xyz.
+  const home = account ? "/" : "/admin", site = account ? "https://www.movieflix.xyz" : "";
+  const {data, message} = useTraffic(account ? api + "/traffic" : "/local-traffic.json");
   const dark = useSyncExternalStore(subscribe, () => localStorage.getItem("mf-admin-dark") === "true", () => false);
   const tab = useSyncExternalStore(subscribe, currentTab, () => "Dashboard");
   const [query, setQuery] = useState("");
@@ -57,7 +61,7 @@ export function Catalogue({ films }: { films: Title[] }) {
   }, [films, genre, query, order]);
 
   function navigate(next: Tab, filter = "") {
-    window.history.pushState(null, "", next === "Dashboard" ? "/admin" : "/admin?view=" + next.toLowerCase().replace(" ", "-"));
+    window.history.pushState(null, "", next === "Dashboard" ? home : home + "?view=" + next.toLowerCase().replace(" ", "-"));
     window.dispatchEvent(new Event("adminview"));
     setPage(0);
     setQuery("");
@@ -105,11 +109,12 @@ export function Catalogue({ films }: { films: Title[] }) {
           <nav aria-label="Admin">
             {tabs.map(t => <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => navigate(t)}><Icon name={t} />{t}</button>)}
           </nav>
-          <Storage />
+          <Storage api={api} />
           <div className={styles.bottom}>
             <button className={styles.outline} onClick={() => {localStorage.setItem("mf-admin-dark", String(!dark)); window.dispatchEvent(new Event("adminview"));}}>{dark ? "Light" : "Dark"} mode</button>
           </div>
-          <a className={styles.outline} href="/" target="_blank" rel="noopener">View site <Icon name="external" /></a>
+          <a className={styles.outline} href={site || "/"} target="_blank" rel="noopener">View site <Icon name="external" /></a>
+          {account && <form action="/team/session" method="post"><button className={styles.outline} name="signout" title={account}>Sign out</button></form>}
         </div>
       </header>
       <main id="main">
@@ -123,8 +128,8 @@ export function Catalogue({ films }: { films: Title[] }) {
             {tab === "Insights" && <button className={styles.primary} onClick={exportStats}><Icon name="download" />Catalogue CSV</button>}
           </div>}
         </div>
-        {tab === "Embed Links" && <Streams active embed films={films} />}
-        <div hidden={tab !== "Upload Streams"}><Streams active={tab === "Upload Streams"} /></div>
+        {tab === "Embed Links" && <Streams api={api} site={site} active embed films={films} />}
+        <div hidden={tab !== "Upload Streams"}><Streams api={api} site={site} active={tab === "Upload Streams"} /></div>
         {tab !== "Upload Streams" && tab !== "Embed Links" && <>
         {tab !== "Catalogue" && <TrafficPanels data={data} message={message} overview={overview} films={films} onDetails={() => navigate("Insights")} />}
         {tab !== "Catalogue" && <>
@@ -174,12 +179,12 @@ export function Catalogue({ films }: { films: Title[] }) {
           <table>
             <thead><tr>{["Title","Year","Genre","Runtime","Rating","Playback"].map(col => <th key={col}>{col}</th>)}</tr></thead>
             <tbody>{visible.map(f => <tr key={f.tmdbId}>
-              <td><a href={`/${f.kind}/${f.tmdbId}`}>
+              <td><a href={`${site}/${f.kind}/${f.tmdbId}`}>
                 <span className={styles.poster} style={{backgroundImage:f.posterPath ? `url("${tmdbImage(f.posterPath,"w92")}")` : undefined}} />
                 {f.title}</a></td>
               <td>{f.year || "—"}</td><td>{f.genres[0] || "—"}</td><td>{f.runtime ? f.runtime + " min" : "—"}</td>
               <td>{f.rating ? <span className={styles.rating}><Icon name="star" />{f.rating.toFixed(1)}</span> : "—"}</td>
-              <td><a href={`/watch/${f.tmdbId}`} aria-label={`Watch ${f.title}`}><Icon name="play" />Watch</a></td>
+              <td><a href={`${site}/watch/${f.tmdbId}`} aria-label={`Watch ${f.title}`}><Icon name="play" />Watch</a></td>
             </tr>)}</tbody>
           </table>
           {!matches.length && <div className={styles.row}>No titles found.<button onClick={() => navigate("Catalogue")}>Clear filters</button></div>}

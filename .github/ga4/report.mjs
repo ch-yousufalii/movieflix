@@ -17,7 +17,7 @@ async function post(url, body, headers) {
 
 export async function report(property, credentials) {
   if (!/^\d+$/.test(property)) throw new Error("Expected a numeric GA4 property ID");
-  const { client_email, private_key } = JSON.parse(await readFile(credentials, "utf8"));
+  const { client_email, private_key } = typeof credentials === "string" ? JSON.parse(await readFile(credentials, "utf8")) : credentials;
   const encode = x => Buffer.from(JSON.stringify(x)).toString("base64url");
   const iat = Math.floor(Date.now()/1000);
   const aud = "https://oauth2.googleapis.com/token";

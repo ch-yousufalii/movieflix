@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { parseYouTubeId, youtubeEmbedUrl, youtubeThumb } from "@/_lib/youtube";
 import { useVideoQuality } from "./use-video-quality";
 import styles from "./movie-player.module.css";
@@ -25,15 +25,16 @@ function clock(seconds:number) {
   return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].slice(n>=3600?0:1).map((v,i)=>String(v).padStart(i?2:1,"0")).join(":");
 }
 
-type Props={title:string;src:string;poster?:string|null;tracks?:string[];embedded?:boolean};
+type Props={title:string;src:string;poster?:string|null;tracks?:string[];embedded?:boolean;adPreview?:boolean;watch?:boolean};
 const language=new Intl.DisplayNames(["en"],{type:"language"});
+const pauseLimit=5*60*1000;
 const speeds=[0.5,0.75,1,1.25,1.5,1.75,2];
 
 export function MoviePlayer(props:Props) {
   return <Player key={props.src} {...props}/>;
 }
 
-function Player({src,title,poster,tracks=[],embedded=false}:Props) {
+function Player({src,title,poster,tracks=[],embedded=false,adPreview=false,watch=false}:Props) {
   const youtube=embedded ? parseYouTubeId(src) : null;
   const box=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null);
@@ -41,6 +42,12 @@ function Player({src,title,poster,tracks=[],embedded=false}:Props) {
   const yt=useRef<YT.Player|null>(null);
   const quality=useVideoQuality(video,src);
   const [started,start]=useState(!embedded);
+  const [remaining,setRemaining]=useState(0);
+  const previewPending=useRef(adPreview);
+  const [pausedSince,setPausedSince]=useState<number|null>(null);
+  const [pausePreview,setPausePreview]=useState(false);
+  const previewing=remaining>0;
+  const showingAd=previewing || pausePreview;
   const [fallback,setFallback]=useState(false);
   const [ready,setReady]=useState(false);
   const [playing,setPlaying]=useState(false);
@@ -62,6 +69,35 @@ function Player({src,title,poster,tracks=[],embedded=false}:Props) {
     document.addEventListener("fullscreenchange",update);
     return ()=>{window.clearTimeout(timeout.current);document.removeEventListener("fullscreenchange",update);};
   },[]);
+
+  // The pause deadline is local to this player. Never resume while the viewer is away.
+  useEffect(()=>{
+    if (!adPreview || pausedSince===null || error || provider) return;
+    const timer=window.setTimeout(()=>setPausePreview(true),Math.max(0,pausedSince+pauseLimit-Date.now()));
+    return ()=>clearTimeout(timer);
+  },[adPreview,pausedSince,error,provider]);
+
+  // The first countdown runs before the provider mounts. A later one resumes in place.
+  useEffect(()=>{
+    if (!previewing || error) return;
+    const end=performance.now()+7000;
+    const timer=window.setInterval(()=>{
+      const seconds=Math.round((end-performance.now())/1000);
+      if (seconds>0) {
+        setRemaining(seconds);
+        return;
+      }
+      clearInterval(timer);
+      setRemaining(0);
+      if (yt.current) yt.current.playVideo();
+      else if (embedded) start(true);
+      else void video.current?.play().catch(e=>{
+        // Some browsers require a fresh gesture after the countdown.
+        if(e.name!=="NotAllowedError" && e.name!=="AbortError") setError(true);
+      });
+    },1000);
+    return ()=>clearInterval(timer);
+  },[previewing,embedded,error]);
 
   // Keep the API iframe unobstructed. The MovieFlix controls sit below it.
   useEffect(()=>{
@@ -107,6 +143,11 @@ function Player({src,title,poster,tracks=[],embedded=false}:Props) {
           if (!active) return;
           setPlaying(data===1);
           setWaiting(data===3);
+          if (data===2) setPausedSince(previous=>previous ?? Date.now());
+          if (data===1 || data===0) {
+            setPausedSince(null);
+            setPausePreview(false);
+          }
           if (data===1) setRates(target.getAvailablePlaybackRates());
         },
         onError:()=>{if (active) setFallback(true);}
@@ -127,7 +168,17 @@ function Player({src,title,poster,tracks=[],embedded=false}:Props) {
     timeout.current=window.setTimeout(()=>setIdle(true),2800);
   }
   function toggle(){
+    if (previewing || error) return;
     wake();
+    // Also check elapsed time here because background tabs can throttle timers.
+    if (previewPending.current || pausePreview || (adPreview && pausedSince!==null && Date.now()-pausedSince>=pauseLimit)) {
+      setPausePreview(false);
+      setPausedSince(null);
+      previewPending.current=false;
+      box.current?.focus({preventScroll:true});
+      setRemaining(7);
+      return;
+    }
     if (!started) {start(true);return;}
     if (yt.current) {if (playing) yt.current.pauseVideo(); else yt.current.playVideo();return;}
     const v=video.current;
@@ -144,7 +195,7 @@ function Player({src,title,poster,tracks=[],embedded=false}:Props) {
     wake();
   }
   function changeVolume(value:number) {
-    const level=Math.min(1,Math.max(0,value));
+    const level=Math.min(1,Math.max(0,Math.round(value*100)/100));
     const v=video.current;
     if(v){v.volume=level;v.muted=!level;}
     if(yt.current){yt.current.setVolume(level*100);if(level)yt.current.unMute();else yt.current.mute();}
@@ -162,10 +213,19 @@ function Player({src,title,poster,tracks=[],embedded=false}:Props) {
       else (video.current as (HTMLVideoElement & {webkitEnterFullscreen?:()=>void})|null)?.webkitEnterFullscreen?.();
     } catch { /* Fullscreen can be disabled by the browser. */ }
   }
-  function shortcut(e:KeyboardEvent<HTMLDivElement>){
-    if(e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement || e.ctrlKey || e.altKey || e.metaKey) return;
-    if(e.key===" " && e.target instanceof HTMLButtonElement) return;
-    switch(e.key.toLowerCase()){
+  const shortcut=useEffectEvent((e:KeyboardEvent)=>{
+    const target=e.target;
+    const player=box.current;
+    if (!player || !player.getClientRects().length || !(target instanceof HTMLElement)) return;
+    const inside=player.contains(target);
+    const key=e.key.toLowerCase();
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if (target.isContentEditable || target.closest("input,textarea,select,[role=textbox]")) return;
+    if (!inside && (!watch || ![" ","f","m","arrowup","arrowdown"].includes(key))) return;
+    if (key===" " && target.closest("button,a,[role=button]")) return;
+    if (e.repeat && [" ","k","f","m"].includes(key)) {e.preventDefault();return;}
+    if (showingAd && ["arrowleft","arrowright"].includes(key)) return;
+    switch(key){
       case " ":case "k":toggle();break;
       case "arrowleft":seek(position-10);break;
       case "arrowright":seek(position+10);break;
@@ -176,32 +236,52 @@ function Player({src,title,poster,tracks=[],embedded=false}:Props) {
       default:return;
     }
     e.preventDefault();wake();
-  }
+  });
+  useEffect(()=>{
+    const handle=(event:KeyboardEvent)=>shortcut(event);
+    document.addEventListener("keydown",handle);
+    return ()=>document.removeEventListener("keydown",handle);
+  },[]);
   const hidden=idle && playing && !embedded && !caption;
   const art=poster || (youtube ? youtubeThumb(youtube) : null);
   const play=playing?"Pause":"Play";
   return <div className={styles.player} ref={box} role="region" aria-label={title+" player"} tabIndex={0}
-    onKeyDown={shortcut} onPointerMove={wake} onFocus={wake} data-idle={hidden} data-embed={embedded} data-captions={!!caption}>
+    onPointerMove={wake} onFocus={wake} data-idle={hidden} data-embed={embedded} data-captions={!!caption}>
     <div className={styles.screen}>
       {!embedded ? <video ref={video} playsInline preload="metadata" crossOrigin="anonymous" src={quality.source} poster={poster??undefined}
         onClick={e=>{box.current?.focus({preventScroll:true});if((e.nativeEvent as PointerEvent).pointerType==="touch" && hidden)wake();else toggle();}}
         onLoadedMetadata={e=>{quality.loaded(e.currentTarget,caption);setReady(true);setDuration(e.currentTarget.duration);}}
         onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)}
         onWaiting={()=>setWaiting(true)} onCanPlay={()=>setWaiting(false)}
-        onPlaying={()=>{setPlaying(true);setWaiting(false);wake();}} onPause={()=>setPlaying(false)} onError={()=>quality.source===src?setError(true):quality.restore()}>
+        onPlaying={()=>{setPausedSince(null);setPausePreview(false);setPlaying(true);setWaiting(false);wake();}}
+        onPause={e=>{
+          setPlaying(false);
+          if (!e.currentTarget.ended && e.currentTarget.readyState>0) setPausedSince(previous=>previous ?? Date.now());
+        }}
+        onError={()=>quality.source===src?setError(true):quality.restore()}>
         {tracks.map(code=><track key={code} kind="subtitles" srcLang={code} label={language.of(code)} src={src+"/"+code+".vtt"} />)}
       </video> : !started ? <div className={styles.art} style={art?{backgroundImage:'url("'+art+'")'}:undefined}/> :
         provider ? <iframe title={title} src={youtube ? src+"&autoplay=1&start="+Math.floor(position) : src} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> :
         <div ref={frame} className={styles.frame}/>}
-      {(!started || !embedded) && !error && <>
+      {pausePreview && !error && <div className={styles.preroll} data-ad-slot="watch-paused">
+        <strong>Ad preview</strong>
+        <p>Your video is paused.</p>
+        <button className={styles.resume} onClick={toggle}>Resume after 7-second ad</button>
+      </div>}
+      {previewing && !error && <div className={styles.preroll} data-ad-slot="watch-preroll">
+        <strong>Ad preview</strong>
+        <p role="status">Your video will play after this ad in {remaining} {remaining===1?"second":"seconds"}.</p>
+        <progress aria-hidden="true" max={7} value={7-remaining} />
+      </div>}
+      {!showingAd && (!started || !embedded) && !error && <>
         <div className={styles.shade}/>
         <div className={styles.identity}><strong>MOVIE<span>FLIX</span></strong><span>{title}</span></div>
-        {!playing && !waiting && <button className={styles.center} aria-label={"Play "+title} onClick={toggle}><Icon name="play"/></button>}
+        {!playing && !waiting && <button className={styles.center} aria-label={"Play "+title} onClick={()=>{box.current?.focus({preventScroll:true});toggle();}}><Icon name="play"/></button>}
       </>}
-      {quality.status && <span className={styles.qualityStatus} role="status">{quality.status}</span>}
+      {!showingAd && quality.status && <span className={styles.qualityStatus} role="status">{quality.status}</span>}
       {error && <div className={styles.failure}>Unable to play this video. Try an MP4 with H.264 video and AAC audio.</div>}
     </div>
-    {started && !error && <div className={styles.controls}>
+    {started && !showingAd && !error && <div className={styles.controls}>
       {provider ? <div className={styles.buttons}><b>MovieFlix</b><span className={styles.name}>{title}</span></div> :
       !ready ? <span role="status">Loading video…</span> : <>
         <input className={styles.timeline} type="range" aria-label="Seek" min={0} max={duration||1} step="0.1" value={position} disabled={!duration}

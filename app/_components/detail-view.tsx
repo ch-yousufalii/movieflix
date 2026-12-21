@@ -63,7 +63,7 @@ export function DetailView({
     { id: "details", label: "Facts", path: "M12 16v-4m0-4h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" },
   ].filter((x): x is { id: string; label: string; path: string } => !!x);
 
-  const showSidebar = previewAds || d.related.length > 18;
+  const showSidebar = d.related.length > 18;
   return (
     <main className="pb-16">
       {/* Backdrop band */}
@@ -131,7 +131,7 @@ export function DetailView({
                   </details>
                 )}
                 <div className="flex flex-wrap gap-3 pt-1">
-                  <EmbeddedTitle guide={{title:d.title,season,seasons:d.seasons.map(({number,episodeCount})=>({number,episodeCount})),
+                  <EmbeddedTitle adPreview={previewAds} guide={{title:d.title,season,seasons:d.seasons.map(({number,episodeCount})=>({number,episodeCount})),
                     episodes:(episodes ?? []).map(({number,name,runtime,stillPath,overview})=>({number,name,runtime,stillPath,overview}))}}
                     localStreams={process.env.LOCAL_ADMIN_ENABLED==="true" && !process.env.VERCEL} poster={tmdbImage(d.backdropPath,"w1280")} key={`${d.kind}-${d.id}`} id={d.id} kind={d.kind}>
                   {watchHref ? (
@@ -174,6 +174,7 @@ export function DetailView({
         </section>
       )}
 
+      <AdSlot id="detail-before-related" className="bg-white px-4 pb-8 pt-4" />
       {d.related.length > 0 && (
         <section aria-label="Related" className="bg-brand py-10">
           <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
@@ -274,7 +275,6 @@ export function DetailView({
               </section>
             )}
 
-            <AdSlot id="detail-before-reviews" className="lg:hidden" />
             <section id="reviews" className="scroll-mt-32 space-y-3">
               <h2 className="text-xl font-semibold">User Reviews</h2>
               {d.reviews.length === 0 ? (
@@ -337,15 +337,12 @@ export function DetailView({
             </section>
           </div>
 
-          {showSidebar && <aside aria-label={previewAds ? "Sponsored and related titles" : "Related titles"} className={d.related.length > 18 ? "space-y-6" : "hidden lg:block"}>
-            <AdSlot id="detail-sidebar" format="rectangle" className="hidden lg:block" />
-            {d.related.length > 18 && (
-              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-2" aria-label="More like this">
-                {d.related.slice(18, 24).map((m) => (
-                  <li key={`${m.kind}-${m.id}`}><PosterCard m={m} streamable={!!streamable[`${m.kind}:${m.id}`]} /></li>
-                ))}
-              </ul>
-            )}
+          {showSidebar && <aside aria-label="Related titles">
+            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-2" aria-label="More like this">
+              {d.related.slice(18, 24).map((m) => (
+                <li key={`${m.kind}-${m.id}`}><PosterCard m={m} streamable={!!streamable[`${m.kind}:${m.id}`]} /></li>
+              ))}
+            </ul>
           </aside>}
         </div>
       </div>

@@ -1,4 +1,5 @@
-import { AdSlot } from "@/_components/ad-slot";
+import { WatchLayout } from "@/_components/watch-layout";
+import { previewAds } from "@/_components/ad-slot";
 import { tmdbImage } from "@/_lib/site";
 import { MoviePlayer } from "@/_components/movie-player";
 import type { Metadata } from "next";
@@ -26,17 +27,19 @@ export default async function WatchPage(props: PageProps<"/watch/[id]">) {
   const f = load((await props.params).id);
   if (!f) notFound();
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-      <MoviePlayer embedded src={youtubeEmbedUrl(f.youtubeId)} title={f.title} poster={tmdbImage(f.backdropPath,"w1280")} />
-      <div className="space-y-2">
-        <h1 className="mf-heading text-2xl">{f.title}</h1>
-        <p className="text-sm text-white/60">
-          {[f.year, f.runtime ? `${f.runtime} min` : null, f.genres.join(", ")].filter(Boolean).join(" · ")}
-        </p>
-        {f.overview && <p className="line-clamp-3 max-w-3xl text-white/80">{f.overview}</p>}
-        <Link href={`/${f.kind}/${f.tmdbId}`} className="inline-block text-sm text-red-400 hover:underline">Details, cast, trailers and more like this →</Link>
-      </div>
-      <AdSlot id="watch-after-details" />
+    <main>
+      <WatchLayout preview={previewAds} player={
+        <MoviePlayer watch adPreview={previewAds} embedded src={youtubeEmbedUrl(f.youtubeId)} title={f.title} poster={tmdbImage(f.backdropPath,"w1280")} />
+      }>
+        <div className="mt-6 space-y-2 px-4 sm:px-0">
+          <h1 className="mf-heading text-2xl">{f.title}</h1>
+          <p className="text-sm text-white/60">
+            {[f.year, f.runtime ? `${f.runtime} min` : null, f.genres.join(", ")].filter(Boolean).join(" · ")}
+          </p>
+          {f.overview && <p className="line-clamp-3 max-w-3xl text-white/80">{f.overview}</p>}
+          <Link href={`/${f.kind}/${f.tmdbId}`} className="inline-block text-sm text-red-400 hover:underline">Details, cast, trailers and more like this →</Link>
+        </div>
+      </WatchLayout>
     </main>
   );
 }

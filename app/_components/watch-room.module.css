@@ -8,12 +8,6 @@
 .top h1 {font-size:17px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:20px;border-left:1px solid #ffffff30}
 .top button {display:flex;align-items:center;gap:10px;margin-left:auto;border-radius:8px;background:#ffffff12;padding:8px 14px;font-size:14px;cursor:pointer}
 .top button:hover {background:#ffffff24}
-.stage {min-width:0;display:grid;place-items:center;background:#000}
-.stage>div {border-radius:0;box-shadow:none}
-.stage>div:not(:fullscreen)>div:first-child {max-height:calc(100dvh - 160px)}
-.stage[data-series=true]>div:not(:fullscreen)>div:first-child {max-height:72dvh}
-.stage[data-series=false] {min-height:calc(100dvh - 68px)}
-.stage a {color:#ff5661}
 .guide {width:100%;padding:32px 0 64px}
 .picker {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2% 22px}
 .picker>div {display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}

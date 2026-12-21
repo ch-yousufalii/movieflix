@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { tmdbImage } from "@/_lib/site";
+import { WatchLayout } from "./watch-layout";
 import { MoviePlayer } from "./movie-player";
 import type { Embed } from "./embedded-title";
 import styles from "./watch-room.module.css";
@@ -12,7 +13,7 @@ export type Guide={title:string;seasons:Season[];season:number|null;episodes:Epi
 const numberLabel=(n:number)=>String(n).padStart(2,"0");
 const seasonLabel=(n:number)=>n===0?"Specials":"Season "+n;
 
-export function WatchRoom({guide,entries,poster,local,href}:{
+export function WatchRoom({guide,entries,poster,local,href,adPreview}:{adPreview:boolean;
   guide:Guide;entries:Embed[];poster?:string|null;local:boolean;href:string;
 }) {
   const dialog=useRef<HTMLDialogElement>(null);
@@ -69,43 +70,42 @@ export function WatchRoom({guide,entries,poster,local,href}:{
         <span>Episodes</span>
       </button>}
     </div>
-    <div className={styles.stage} data-series={series}>
-      {current ? <MoviePlayer embedded={!current.tracks} tracks={current.tracks} src={current.url} title={current.title} poster={tmdbImage(still,"w1280") ?? poster}/> :
-        <p>This video is unavailable. <a href={href}>Return to title</a></p>}
-    </div>
-    {series && <section ref={guideRef} className={styles.guide} aria-label="Episode list">
-      <div className={styles.picker}>
-        <div><h2>Episodes</h2><span>{available.length} of {ordered.length} available</span></div>
-        <select className="mf-select" aria-label="Season" value={season} onChange={e=>setSeason(Number(e.target.value))}>
-          {[...seasons.keys()].sort((a,b)=>Number(a===0)-Number(b===0)||a-b).map(n=>
-            <option key={n} value={n}>{seasonLabel(n)}</option>)}
-        </select>
-      </div>
-      <ol key={season} aria-label={seasonLabel(season)+" episodes"}>
-        {ordered.map(e=>{
-          const video=available.find(item=>item.episodeNumber===e.number);
-          const playing=!!video && video.path===current?.path;
-          const image=tmdbImage(e.stillPath,"w300");
-          const name=e.name || video?.title.split(" · ").slice(2).join(" · ") || "Episode "+e.number;
-          return <li key={e.number}>
-            <button disabled={!video} aria-current={playing ? "true" : undefined} onClick={()=>{
-              if (video) setCurrent(video);
-              dialog.current?.scrollTo({top:0});
-            }}>
-              <span className={styles.number}>{numberLabel(e.number)}</span>
-              <span className={styles.still} style={image?{backgroundImage:'url("'+image+'")'}:undefined}>
-                {video && <span aria-hidden="true">▶</span>}
-              </span>
-              <span className={styles.info}>
-                <strong>{name}</strong>
-                {e.runtime && <span className={styles.runtime}>{e.runtime} min</span>}
-                {(playing || !video) && <span className={styles.state}>{playing?"Now playing":"Coming soon"}</span>}
-              </span>
-              {e.overview && <span className={styles.description}>{e.overview}</span>}
-            </button>
-          </li>;
-        })}
-      </ol>
-    </section>}
+    <WatchLayout preview={adPreview} player={current ? <MoviePlayer watch adPreview={adPreview} embedded={!current.tracks} tracks={current.tracks} src={current.url} title={current.title} poster={tmdbImage(still,"w1280") ?? poster}/> :
+        <p>This video is unavailable. <a href={href}>Return to title</a></p>}>
+      {series && <section ref={guideRef} className={styles.guide} aria-label="Episode list">
+        <div className={styles.picker}>
+          <div><h2>Episodes</h2><span>{available.length} of {ordered.length} available</span></div>
+          <select className="mf-select" aria-label="Season" value={season} onChange={e=>setSeason(Number(e.target.value))}>
+            {[...seasons.keys()].sort((a,b)=>Number(a===0)-Number(b===0)||a-b).map(n=>
+              <option key={n} value={n}>{seasonLabel(n)}</option>)}
+          </select>
+        </div>
+        <ol key={season} aria-label={seasonLabel(season)+" episodes"}>
+          {ordered.map(e=>{
+            const video=available.find(item=>item.episodeNumber===e.number);
+            const playing=!!video && video.path===current?.path;
+            const image=tmdbImage(e.stillPath,"w300");
+            const name=e.name || video?.title.split(" · ").slice(2).join(" · ") || "Episode "+e.number;
+            return <li key={e.number}>
+              <button disabled={!video} aria-current={playing ? "true" : undefined} onClick={()=>{
+                if (video) setCurrent(video);
+                dialog.current?.scrollTo({top:0});
+              }}>
+                <span className={styles.number}>{numberLabel(e.number)}</span>
+                <span className={styles.still} style={image?{backgroundImage:'url("'+image+'")'}:undefined}>
+                  {video && <span aria-hidden="true">▶</span>}
+                </span>
+                <span className={styles.info}>
+                  <strong>{name}</strong>
+                  {e.runtime && <span className={styles.runtime}>{e.runtime} min</span>}
+                  {(playing || !video) && <span className={styles.state}>{playing?"Now playing":"Coming soon"}</span>}
+                </span>
+                {e.overview && <span className={styles.description}>{e.overview}</span>}
+              </button>
+            </li>;
+          })}
+        </ol>
+      </section>}
+    </WatchLayout>
   </dialog>;
 }

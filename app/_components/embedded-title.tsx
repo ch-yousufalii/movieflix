@@ -8,7 +8,7 @@ export type Embed = {
   tracks?:string[]; episodeId?:number; seasonNumber?:number; episodeNumber?:number;
 };
 
-export function EmbeddedTitle({id,kind,children,poster,localStreams,guide}:{guide:Guide;localStreams:boolean;poster?:string|null;id:number;kind:"movie"|"tv";children:React.ReactNode}) {
+export function EmbeddedTitle({id,kind,children,poster,localStreams,guide,adPreview}:{adPreview:boolean;guide:Guide;localStreams:boolean;poster?:string|null;id:number;kind:"movie"|"tv";children:React.ReactNode}) {
   const [entries,setEntries] = useState<Embed[]>([]);
   const [watch,setWatch]=useState(false);
   const href="/"+kind+"/"+id;
@@ -37,7 +37,7 @@ export function EmbeddedTitle({id,kind,children,poster,localStreams,guide}:{guid
     return ()=>controller.abort();
   },[kind,id,localStreams]);
 
-  if (watch) return <WatchRoom guide={guide} entries={entries} local={localStreams && ["127.0.0.1","localhost"].includes(location.hostname)} href={href} poster={poster}/>;
+  if (watch) return <WatchRoom adPreview={adPreview} guide={guide} entries={entries} local={localStreams && ["127.0.0.1","localhost"].includes(location.hostname)} href={href} poster={poster}/>;
   if (!entries.length) return children;
   const selected=entries.find(item=>item.seasonNumber===guide.season) ?? entries[0];
   const season=selected.seasonNumber===undefined ? "" : "&season="+selected.seasonNumber;

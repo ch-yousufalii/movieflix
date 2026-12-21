@@ -42,4 +42,4 @@
 .rail::after {content: "160 × 300"}
 .tall {height: 600px}
 .tall::after {content: "160 × 600"}
-:global(body:has(dialog[open])) .slot {display: none}
+:global(body:has(dialog[open])) .slot:not(:global(dialog) *) {display: none}

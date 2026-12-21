@@ -49,6 +49,7 @@ export default async function HomePage() {
       <HeroCarousel heading={<AccentHeading text="Watch & stream free movies online" className="text-xl sm:text-2xl" />} slides={slides} />
 
       <div className="mx-auto max-w-[1600px] space-y-10 px-5 pt-12 sm:px-10">
+        <AdSlot id="home-after-carousel" />
         {latest.length > 0 && (
           <section aria-label="Latest on MovieFlix" className="space-y-4">
             <h2 className="mf-heading text-lg sm:text-xl">Latest on <b>{SITE_NAME}</b></h2>
@@ -61,7 +62,6 @@ export default async function HomePage() {
           <div key={row.key}>
             <MediaRow row={row} streamable={watchLinks} />
             {i === 0 && <div className="pt-10"><TrailerRow items={trailers} /></div>}
-            {i === 1 && <AdSlot id="home-browse" className="mt-10" />}
             {i === 7 && rows.length > 8 && <AdSlot id="home-native" format="native" className="mt-10" />}
           </div>
         ))}

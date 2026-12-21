@@ -72,3 +72,11 @@
   .buttons button:is([aria-label="Back 10 seconds"],[aria-label="Forward 10 seconds"]) {display:none}
 }
 @container (max-width:330px){.time {display:none}}
+.preroll {
+  position:absolute;inset:0;display:grid;justify-items:center;align-content:center;
+  gap:12px;padding:16px;background:#1559bc;color:white;text-align:center;
+}
+.preroll strong {font-size:clamp(18px,3cqw,28px)}
+.preroll p {font-size:clamp(13px,2cqw,17px)}
+.preroll progress {width:min(280px,80%);height:6px;accent-color:white}
+.player button.resume {border-radius:8px;background:white;color:#123d7d;font-weight:650;padding:10px 16px}

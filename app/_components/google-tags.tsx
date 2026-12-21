@@ -6,8 +6,7 @@ import { GA_MEASUREMENT_ID, GOOGLE_ADS_ID, GTM_ID } from "@/_lib/site";
  * admin never sends data to Google. GA4's enhanced measurement records client-side navigations itself.
  */
 export function GoogleTags() {
-  // The GA4 setting may list several measurement ids, separated by commas.
-  const configs = [...(GA_MEASUREMENT_ID?.split(",") ?? []), GOOGLE_ADS_ID].filter(Boolean) as string[];
+  const configs = [GA_MEASUREMENT_ID, GOOGLE_ADS_ID].filter(Boolean) as string[];
   if (!GTM_ID && !configs.length) return null;
   const init = [
     "window.dataLayer=window.dataLayer||[];",

@@ -95,3 +95,5 @@
   .list>span {display:none}
 }
 .player .screen .shade[data-paused=true] {background:#00000080}
+.preroll[data-live=true] {background:#0b0b0e;gap:8px}
+.preroll[data-live=true] p {margin:0;font-size:13px}

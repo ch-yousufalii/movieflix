@@ -2,7 +2,7 @@ import { AdSlot } from "@/_components/ad-slot";
 import { HeroCarousel, type Slide } from "@/_components/hero-carousel";
 import { AccentHeading, LatestCard, mediaHref, MediaRow } from "@/_components/media";
 import { TrailerRow } from "@/_components/trailer-row";
-import { homeRows, newTrailers, type MediaCard, type Row } from "@/_lib/catalogue";
+import { homeRows, latestHollywood, newTrailers, type MediaCard, type Row } from "@/_lib/catalogue";
 import { playableCards, watchHref, watchLinks } from "@/_lib/films";
 import { SEO, SITE_NAME, tmdbImage } from "@/_lib/site";
 import type { Metadata } from "next";
@@ -25,18 +25,12 @@ const toSlide = (m: MediaCard, watchHref: string | null): Slide => ({
 });
 
 export default async function HomePage() {
-  const [rows, trailers] = await Promise.all([homeRows(), newTrailers()]);
+  const [rows, trailers, hollywood] = await Promise.all([homeRows(), newTrailers(), latestHollywood()]);
   const onSite = playableCards();
 
-  // Carousel: what can be watched here first, topped up with today's trending titles.
-  const seen = new Set<string>();
-  const slides: Slide[] = [];
-  for (const m of [...onSite, ...(rows[0]?.items ?? [])]) {
-    const key = `${m.kind}:${m.id}`;
-    if (slides.length >= 7 || seen.has(key) || !m.backdropPath) continue;
-    seen.add(key);
-    slides.push(toSlide(m, watchLinks[key] ?? null));
-  }
+  // Carousel: the latest Hollywood films. "Watch free" shows only on titles that can be watched here.
+  const films = hollywood.length ? hollywood : (rows[0]?.items ?? []).filter((m) => m.backdropPath).slice(0, 7);
+  const slides = films.map((m) => toSlide(m, watchLinks[`${m.kind}:${m.id}`] ?? null));
 
   // "Latest on MovieFlix": everything playable here, newest first, as horizontal cards.
   const latest = onSite
@@ -62,6 +56,8 @@ export default async function HomePage() {
           <div key={row.key}>
             <MediaRow row={row} streamable={watchLinks} />
             {row.key === "top10tv" && <AdSlot id="home-after-top10" className="mt-10" />}
+            {row.key === "popular-tv" && <AdSlot id="home-after-popular-tv" className="mt-10" />}
+            {row.key === "action" && <AdSlot id="home-after-action" format="native" className="mt-10" />}
             {i === 0 && <div className="pt-10"><TrailerRow items={trailers} /></div>}
             {i === 7 && rows.length > 8 && <AdSlot id="home-native" format="native" className="mt-10" />}
           </div>

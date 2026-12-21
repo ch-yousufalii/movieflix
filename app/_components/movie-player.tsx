@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { parseYouTubeId, youtubeEmbedUrl, youtubeThumb } from "@/_lib/youtube";
 import { useVideoQuality } from "./use-video-quality";
 import { PlayerMenu } from "./player-menu";
+import { AdFrame, type Format } from "./ad-frame";
+import { ADS_ENABLED } from "@/_lib/site";
 import styles from "./movie-player.module.css";
 
 const icons = {
@@ -44,7 +46,10 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
   const quality=useVideoQuality(video,src);
   const [started,start]=useState(!embedded);
   const [remaining,setRemaining]=useState(0);
-  const previewPending=useRef(adPreview);
+  // Real ads run before our own videos only: YouTube's terms don't allow selling ads around its player.
+  const liveAd=ADS_ENABLED && !embedded;
+  const previewPending=useRef(adPreview || liveAd);
+  const [adFormat,setAdFormat]=useState<Format>("banner");
   const [pausedSince,setPausedSince]=useState<number|null>(null);
   const [pausePreview,setPausePreview]=useState(false);
   const previewing=remaining>0;
@@ -78,6 +83,19 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
     return ()=>clearTimeout(timer);
   },[adPreview,pausedSince,error,provider]);
 
+  function play() {
+    if (yt.current) yt.current.playVideo();
+    else if (embedded) start(true);
+    else void video.current?.play().catch(e=>{
+      // Some browsers require a fresh gesture after the countdown.
+      if(e.name!=="NotAllowedError" && e.name!=="AbortError") setError(true);
+    });
+  }
+  function finishAd() {
+    setRemaining(0);
+    play();
+  }
+  const adDone=useEffectEvent(finishAd);
   // The first countdown runs before the provider mounts. A later one resumes in place.
   useEffect(()=>{
     if (!previewing || error) return;
@@ -89,13 +107,7 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
         return;
       }
       clearInterval(timer);
-      setRemaining(0);
-      if (yt.current) yt.current.playVideo();
-      else if (embedded) start(true);
-      else void video.current?.play().catch(e=>{
-        // Some browsers require a fresh gesture after the countdown.
-        if(e.name!=="NotAllowedError" && e.name!=="AbortError") setError(true);
-      });
+      adDone();
     },1000);
     return ()=>clearInterval(timer);
   },[previewing,embedded,error]);
@@ -177,6 +189,8 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
       setPausedSince(null);
       previewPending.current=false;
       box.current?.focus({preventScroll:true});
+      // The 300x250 box only fits a player at least this wide.
+      setAdFormat((box.current?.clientWidth ?? 0)>=640 ? "rectangle" : "banner");
       setRemaining(7);
       return;
     }
@@ -245,7 +259,7 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
   },[]);
   const hidden=idle && playing && !embedded && !caption;
   const art=poster || (youtube ? youtubeThumb(youtube) : null);
-  const play=playing?"Pause":"Play";
+  const playLabel=playing?"Pause":"Play";
   return <div className={styles.player} ref={box} role="region" aria-label={title+" player"} tabIndex={0}
     onPointerMove={wake} onFocus={wake} data-idle={hidden} data-embed={embedded} data-captions={!!caption}>
     <div className={styles.screen}>
@@ -269,10 +283,11 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
         <p>Your video is paused.</p>
         <button className={styles.resume} onClick={toggle}>Resume after 7-second ad</button>
       </div>}
-      {previewing && !error && <div className={styles.preroll} data-ad-slot="watch-preroll">
-        <strong>Ad preview</strong>
-        <p role="status">Your video will play after this ad in {remaining} {remaining===1?"second":"seconds"}.</p>
-        <progress aria-hidden="true" max={7} value={7-remaining} />
+      {previewing && !error && <div className={styles.preroll} data-live={liveAd} data-ad-slot="watch-preroll">
+        {liveAd ? <AdFrame format={adFormat}/> : <strong>Ad preview</strong>}
+        <p role="status">Your video will play {liveAd?"":"after this ad "}in {remaining} {remaining===1?"second":"seconds"}.</p>
+        {liveAd && remaining<=2 ? <button className={styles.resume} onClick={finishAd}>Skip ad</button>
+          : <progress aria-hidden="true" max={7} value={7-remaining} />}
       </div>}
       {!showingAd && (!started || !embedded) && !error && <>
         <div className={styles.shade} data-paused={ready && !playing && !waiting}/>
@@ -289,7 +304,7 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
           aria-valuetext={clock(position)+" of "+clock(duration)} onChange={e=>seek(+e.target.value)}
           style={{backgroundSize:(duration?100*position/duration:0)+"% 4px, 100% 4px"}}/>
         <div className={styles.buttons}>
-          <button aria-label={play} title={play+" (K)"} onClick={toggle}><Icon name={playing?"pause":"play"}/></button>
+          <button aria-label={playLabel} title={playLabel+" (K)"} onClick={toggle}><Icon name={playing?"pause":"play"}/></button>
           <button aria-label="Back 10 seconds" onClick={()=>seek(position-10)}><Icon name="back"/></button>
           <button aria-label="Forward 10 seconds" onClick={()=>seek(position+10)}><Icon name="next"/></button>
           <button aria-label={volume?"Mute":"Unmute"} onClick={mute}><Icon name={volume?"sound":"mute"}/></button>

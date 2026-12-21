@@ -99,6 +99,29 @@ export async function homeRows(): Promise<Row[]> {
   return rows.filter((r) => r.items.length);
 }
 
+/**
+ * Recent US films in English for the home carousel: at least one animated and one Marvel title among them,
+ * in a different order each time the cache is rebuilt.
+ */
+export async function latestHollywood(): Promise<MediaCard[]> {
+  "use cache";
+  cacheTag("tmdb");
+  cacheLife("hours");
+  const day = (ago: number) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
+  const recent = (days: number, extra: Record<string, string> = {}) => list("/discover/movie", "movie", {
+    with_original_language: "en", with_origin_country: "US", sort_by: "popularity.desc", include_adult: "false",
+    "primary_release_date.gte": day(days), "primary_release_date.lte": day(0), "vote_count.gte": "20", ...extra,
+  });
+  const [all, animated, marvel] = await Promise.all([recent(180), recent(365, { with_genres: "16" }), recent(540, { with_companies: "420" })]);
+  const shuffle = <T,>(items: T[]) => items.map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+  const wide = (items: MediaCard[]) => shuffle(items.filter((m) => m.backdropPath).slice(0, 14));
+  const picked = new Map<number, MediaCard>();
+  for (const m of [wide(animated.items)[0], wide(marvel.items)[0], ...wide(all.items)]) {
+    if (m && picked.size < 7) picked.set(m.id, m);
+  }
+  return shuffle([...picked.values()]);
+}
+
 export type TrailerCard = MediaCard & { videoKey: string; videoName: string; publishedAt: string };
 
 const TRAILER_WINDOW_DAYS = 7;

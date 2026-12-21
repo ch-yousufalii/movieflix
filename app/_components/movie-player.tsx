@@ -50,6 +50,10 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
   const liveAd=ADS_ENABLED && !embedded;
   const previewPending=useRef(adPreview || liveAd);
   const [adFormat,setAdFormat]=useState<Format>("banner");
+  // Two breaks inside the video: at a random point near a third and near two thirds of the way.
+  const breaks=useRef<number[]|null>(null);
+  // A ref, not state: the video can report "playing" before React has drawn the end of the ad.
+  const adRunning=useRef(false);
   const [pausedSince,setPausedSince]=useState<number|null>(null);
   const [pausePreview,setPausePreview]=useState(false);
   const previewing=remaining>0;
@@ -73,7 +77,9 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
   useEffect(()=>{
     function update(){setFull(document.fullscreenElement===box.current);}
     document.addEventListener("fullscreenchange",update);
-    return ()=>{window.clearTimeout(timeout.current);document.removeEventListener("fullscreenchange",update);};
+    const element=video.current;
+    // Next.js keeps a page you navigate away from, hidden. Its video must not keep playing there.
+    return ()=>{element?.pause();window.clearTimeout(timeout.current);document.removeEventListener("fullscreenchange",update);};
   },[]);
 
   // The pause deadline is local to this player. Never resume while the viewer is away.
@@ -92,6 +98,7 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
     });
   }
   function finishAd() {
+    adRunning.current=false;
     setRemaining(0);
     play();
   }
@@ -180,6 +187,20 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
     clearTimeout(timeout.current);
     timeout.current=window.setTimeout(()=>setIdle(true),2800);
   }
+  function showAd() {
+    box.current?.focus({preventScroll:true});
+    // The 300x250 box only fits a player at least this wide.
+    setAdFormat((box.current?.clientWidth ?? 0)>=640 ? "rectangle" : "banner");
+    adRunning.current=true;
+    setRemaining(7);
+  }
+  function midroll(v:HTMLVideoElement) {
+    if (!liveAd || previewing || v.paused || v.seeking || !breaks.current?.length || v.currentTime<breaks.current[0]) return;
+    // Skipping ahead past both breaks shows one ad, not two in a row.
+    breaks.current=breaks.current.filter(at=>at>v.currentTime);
+    v.pause();
+    showAd();
+  }
   function toggle(){
     if (previewing || error) return;
     wake();
@@ -188,10 +209,7 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
       setPausePreview(false);
       setPausedSince(null);
       previewPending.current=false;
-      box.current?.focus({preventScroll:true});
-      // The 300x250 box only fits a player at least this wide.
-      setAdFormat((box.current?.clientWidth ?? 0)>=640 ? "rectangle" : "banner");
-      setRemaining(7);
+      showAd();
       return;
     }
     if (!started) {start(true);return;}
@@ -265,10 +283,13 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
     <div className={styles.screen}>
       {!embedded ? <video ref={video} playsInline preload="metadata" crossOrigin={src.startsWith("http://127.0.0.1:3011/") ? "anonymous" : undefined} src={quality.source} poster={poster??undefined}
         onClick={e=>{box.current?.focus({preventScroll:true});if((e.nativeEvent as PointerEvent).pointerType==="touch" && hidden)wake();else toggle();}}
-        onLoadedMetadata={e=>{quality.loaded(e.currentTarget,caption);setReady(true);setDuration(e.currentTarget.duration);}}
-        onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)}
+        onLoadedMetadata={e=>{quality.loaded(e.currentTarget,caption);setReady(true);setDuration(e.currentTarget.duration);
+          const length=e.currentTarget.duration;
+          if (!breaks.current && length>120) breaks.current=[0.25,0.6].map(from=>length*(from+Math.random()*0.15));
+        }}
+        onTimeUpdate={e=>{setPosition(e.currentTarget.currentTime);midroll(e.currentTarget);}}
         onWaiting={()=>setWaiting(true)} onCanPlay={()=>setWaiting(false)}
-        onPlaying={()=>{setPausedSince(null);setPausePreview(false);setPlaying(true);setWaiting(false);wake();}}
+        onPlaying={e=>{if(adRunning.current){e.currentTarget.pause();return;}setPausedSince(null);setPausePreview(false);setPlaying(true);setWaiting(false);wake();}}
         onPause={e=>{
           setPlaying(false);
           if (!e.currentTarget.ended && e.currentTarget.readyState>0) setPausedSince(previous=>previous ?? Date.now());
@@ -283,7 +304,7 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
         <p>Your video is paused.</p>
         <button className={styles.resume} onClick={toggle}>Resume after 7-second ad</button>
       </div>}
-      {previewing && !error && <div className={styles.preroll} data-live={liveAd} data-ad-slot="watch-preroll">
+      {previewing && !error && <div className={styles.preroll} data-live={liveAd} data-ad-slot="watch-break">
         {liveAd ? <AdFrame format={adFormat}/> : <strong>Ad preview</strong>}
         <p role="status">Your video will play {liveAd?"":"after this ad "}in {remaining} {remaining===1?"second":"seconds"}.</p>
         {liveAd && remaining<=2 ? <button className={styles.resume} onClick={finishAd}>Skip ad</button>

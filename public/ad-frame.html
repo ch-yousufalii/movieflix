@@ -8,6 +8,11 @@ var size=new URLSearchParams(location.search).get("size");
 if(Object.prototype.hasOwnProperty.call(KEYS,size)){
   var wh=size.split("x");
   window.atOptions={key:KEYS[size],format:"iframe",width:+wh[0],height:+wh[1],params:{}};
-  document.write('<script data-cfasync="false" src="https://bancadeltempoidea.org/22/'+KEYS[size]+'"><\/script>');
+  // Some networks reset the ad server's connection now and then, so a failed load is tried twice more.
+  window.retry=function(){
+    var tries=+new URLSearchParams(location.search).get("try")||0;
+    if(tries<2) setTimeout(function(){location.replace(location.pathname+"?size="+size+"&try="+(tries+1));},2000);
+  };
+  document.write('<script data-cfasync="false" onerror="retry()" src="https://bancadeltempoidea.org/22/'+KEYS[size]+'"><\/script>');
 }
 </script>

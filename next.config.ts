@@ -58,6 +58,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // team.movieflix.xyz serves the admin; the rewrite runs at the edge, not in a function.
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", has: [{ type: "host" as const, value: "team\\.(movieflix\\.xyz|localhost)" }], destination: "/team" }], afterFiles: [], fallback: [] };
+  },
   async headers() {
     const localStreams = process.env.LOCAL_ADMIN_ENABLED === "true" && !process.env.VERCEL;
     return [

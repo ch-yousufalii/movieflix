@@ -26,7 +26,7 @@ function clock(seconds:number) {
   return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].slice(n>=3600?0:1).map((v,i)=>String(v).padStart(i?2:1,"0")).join(":");
 }
 
-type Props={title:string;src:string;poster?:string|null;tracks?:string[];trackUrls?:Record<string,string>;qualityUrls?:Record<string,string>;embedded?:boolean;adPreview?:boolean;watch?:boolean};
+type Props={title:string;src:string;poster?:string|null;tracks?:string[];trackUrls?:Record<string,string>;embedded?:boolean;adPreview?:boolean;watch?:boolean};
 const language=new Intl.DisplayNames(["en"],{type:"language"});
 const pauseLimit=5*60*1000;
 const speeds=[0.5,0.75,1,1.25,1.5,1.75,2];
@@ -35,13 +35,13 @@ export function MoviePlayer(props:Props) {
   return <Player key={props.src} {...props}/>;
 }
 
-function Player({src,title,poster,tracks=[],trackUrls,qualityUrls,embedded=false,adPreview=false,watch=false}:Props) {
+function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=false,watch=false}:Props) {
   const youtube=embedded ? parseYouTubeId(src) : null;
   const box=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null);
   const frame=useRef<HTMLDivElement>(null);
   const yt=useRef<YT.Player|null>(null);
-  const quality=useVideoQuality(video,src,qualityUrls);
+  const quality=useVideoQuality(video,src);
   const [started,start]=useState(!embedded);
   const [remaining,setRemaining]=useState(0);
   const previewPending=useRef(adPreview);

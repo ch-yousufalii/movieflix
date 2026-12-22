@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { adPoints, playerEvent } from "@/_lib/ad-timing";
 import { WatchAd } from "./watch-ad";
+import { ADS_ENABLED } from "@/_lib/site";
+import { DIRECT_LINK } from "./ads";
 import type { Source } from "@/_lib/movie-sources";
+
+// The sponsor tab opens once per title per page load, not on every retry or server switch.
+const sponsored = new Set<string>();
 
 type PlayerProps = {source:Source & {title:string}; runtime:number|null; ads:boolean};
 
@@ -14,13 +19,18 @@ export function ExternalMovie(props: PlayerProps) {
   const {source} = props;
   if (!mode) return (
     <div className="flex aspect-video min-h-52 max-h-[70vh] w-full flex-col items-center justify-center gap-3 rounded-lg bg-black px-5 text-center">
-      <button type="button" onClick={()=>setMode("standard")} aria-describedby="player-notice"
+      <button type="button" onClick={()=>{
+        if (ADS_ENABLED && !sponsored.has(source.title)) {
+          sponsored.add(source.title);
+          window.open(DIRECT_LINK,"_blank","noopener,noreferrer");
+        }
+        setMode("standard");
+      }} aria-describedby="player-notice"
         className="min-h-12 cursor-pointer rounded-lg bg-brand px-6 py-3 font-bold text-white hover:bg-brand-dark">
-        ▶ Play with {source.provider}
+        ▶ Play now
       </button>
       <p id="player-notice" className="max-w-md text-sm text-white/75">
-        {source.provider} plays here without the iframe sandbox and may open pop-ups or redirect you.
-        Close any ads and ignore download requests.
+        This player may open pop-ups. Close them and ignore download requests.
       </p>
       {source.provider==="PrimeSrc" && <button type="button" onClick={()=>setMode("sandbox")}
         className="min-h-11 cursor-pointer px-3 text-sm font-semibold text-white/90 underline">

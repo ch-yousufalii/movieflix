@@ -16,16 +16,17 @@ function SidePreview({side}: {side: "left" | "right"}) {
   );
 }
 
-export function WatchLayout({preview,player,children}: {
+export function WatchLayout({preview,player,aside,children}: {
   preview: boolean;
   player: React.ReactNode;
+  aside?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   const sides = preview || ADS_ENABLED;
   return (
-    <div className={styles.layout} data-preview={sides}>
+    <div className={styles.layout} data-preview={sides} data-aside={!!aside}>
       {sides && <SidePreview side="left" />}
-      <div className={styles.stage}>{player}</div>
+      <div className={styles.stage}>{player}{aside && <div className={styles.aside}>{aside}</div>}</div>
       {sides && <SidePreview side="right" />}
       {children && <div className={styles.below}>{children}</div>}
     </div>

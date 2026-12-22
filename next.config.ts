@@ -8,7 +8,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://image.tmdb.org https://i.ytimg.com",
+  "img-src 'self' data: https://image.tmdb.org https://i.ytimg.com https://pub-d61b25fecbf14204ab5585517b48e41d.r2.dev",
   `connect-src 'self'${dev ? " ws:" : ""}`,
   "frame-src https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://archive.org https://movieboxhd.net",
   "font-src 'self'",

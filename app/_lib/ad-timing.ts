@@ -1,9 +1,11 @@
 export const adSeconds = 10;
 export const skipAfter = 7;
 
-export function countdown(elapsedMs: number) {
+export const startSeconds = 15;
+
+export function countdown(elapsedMs: number, total = adSeconds) {
   const seconds = Math.floor(elapsedMs / 1000);
-  return { remaining: Math.max(0, adSeconds - seconds), untilSkip: Math.max(0, skipAfter - seconds) };
+  return { remaining: Math.max(0, total - seconds), untilSkip: Math.max(0, skipAfter - seconds) };
 }
 
 // Evenly spaced breaks with jitter. Leave the opening and closing scenes clear.

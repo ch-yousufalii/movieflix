@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Imported without cascade layers: Chrome before 99 drops everything inside @layer, which left old Chromebooks unstyled. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css";
+@import "tailwindcss/utilities.css";
 
 :root {
   --background: #08080a;
@@ -170,3 +173,31 @@ video::cue {
   .mf-card, .hero-card { transition: none }
   * { backdrop-filter: none !important }
 }
+
+/* Frosted glass over soft colour glows. The glows are plain gradients, so they cost nothing to scroll. */
+body {
+  background:
+    radial-gradient(60rem 40rem at 10% 8%, rgba(229, 9, 20, .16), transparent 70%),
+    radial-gradient(50rem 36rem at 92% 30%, rgba(90, 60, 220, .14), transparent 70%),
+    radial-gradient(55rem 40rem at 30% 75%, rgba(229, 100, 20, .10), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
+}
+.mf-glass {
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .05);
+  box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .06);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html { scroll-behavior: smooth; }
+/* Sections rise in as they scroll into view; browsers without scroll timelines simply show them. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .mf-reveal { animation: mf-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  }
+}
+@keyframes mf-rise { from { opacity: .15; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: no-preference) { .mf-promo { animation: mf-slide .35s ease-out; } }
+@keyframes mf-slide { from { transform: translateX(120%); } to { transform: none; } }

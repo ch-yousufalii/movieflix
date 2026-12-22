@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ADS_ENABLED } from "@/_lib/site";
-import { playbackSources, episodeHref } from "@/_lib/movie-sources";
+import { Games } from "./games";
+import { EpisodePanel, type PanelEpisode } from "./episode-panel";
+import { playbackSources } from "@/_lib/movie-sources";
 import { AdFrame } from "./ad-frame";
 import { WatchAd } from "./watch-ad";
 import { ExternalMovie } from "./external-movie";
@@ -13,9 +15,10 @@ import styles from "./watch-room.module.css";
 export type SeriesGuide = {
   season:number;
   seasons:number[];
-  episodes:{number:number;name:string;runtime:number|null}[];
+  episodes:PanelEpisode[];
 };
-type Props = {id:number; title:string; runtime:number|null; adPreview:boolean; series?:SeriesGuide};
+export type TitleInfo = {poster:string|null; year:string|null; rating:number|null; genres:string; overview:string};
+type Props = {info?:TitleInfo; id:number; title:string; runtime:number|null; adPreview:boolean; series?:SeriesGuide};
 
 export function TitleWatch(props: Props) {
   const query = useSearchParams();
@@ -30,7 +33,7 @@ export function TitleWatch(props: Props) {
     preferred={query.get("server")}/>;
 }
 
-function WatchRoom({id,title,runtime,adPreview,series,episode,preferred}:Props & {episode?:number;preferred:string|null}) {
+function WatchRoom({info,id,title,runtime,adPreview,series,episode,preferred}:Props & {episode?:number;preferred:string|null}) {
   const router=useRouter();
   const dialog=useRef<HTMLDialogElement>(null);
   const entries=playbackSources(id,series && episode ? {season:series.season,episode} : undefined);
@@ -40,9 +43,6 @@ function WatchRoom({id,title,runtime,adPreview,series,episode,preferred}:Props &
   const [preroll,setPreroll]=useState(ads);
   const href=series ? `/tv/${id}?season=${series.season}#episodes` : "/movie/"+id;
   const name=series ? `${title} · S${series.season} E${episode}` : title;
-  function changeEpisode(season:number,number?:number) {
-    router.push(episodeHref(id,season,number)+"&server="+encodeURIComponent(current.provider));
-  }
   useEffect(()=>{
     const element=dialog.current!;
     element.showModal();
@@ -52,48 +52,45 @@ function WatchRoom({id,title,runtime,adPreview,series,episode,preferred}:Props &
     return ()=>{element.close();document.body.style.overflow=old;};
   },[]);
 
-  return <dialog className={styles.room} ref={dialog} aria-label={name+" player"}
+  return <dialog data-popup={preroll} className={styles.room} ref={dialog} aria-label={name+" player"}
     onCancel={event=>{event.preventDefault(); router.replace(href);}}>
     <div className={styles.top}>
       <a href={href} className={styles.logo}>MOVIE<span>FLIX</span></a>
       <h1>{name}</h1>
       <a href={href} className="ml-auto shrink-0 text-sm text-white/80 hover:underline">Back to details</a>
     </div>
-    {preroll ? <div className="flex min-h-[65vh] items-center justify-center">
-      <div className="w-full max-w-3xl"><WatchAd mode="start" onDone={()=>setPreroll(false)}/></div>
-    </div> : <WatchLayout preview={adPreview} player={
+    {preroll ? <div className="flex min-h-full items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl bg-[#131316] p-4 text-center shadow-2xl">
+        <p className="text-lg font-bold">Please wait 15 seconds</p>
+        <WatchAd mode="start" onDone={()=>setPreroll(false)}/>
+        <a href={href} className="inline-block py-2 text-sm text-white/65 underline">Cancel</a>
+      </div>
+    </div> : <WatchLayout preview={adPreview} aside={series && episode!==undefined &&
+      <EpisodePanel id={id} seasons={series.seasons} season={series.season} episode={episode} episodes={series.episodes} server={current.provider}/>} player={
+      <>
+      <div className="mb-3 px-4 sm:px-0">
+        <label className="flex flex-wrap items-center gap-3 text-sm font-semibold">Try different servers
+          <select className="mf-select flex h-11 items-center rounded-lg bg-[#242428] px-3 py-0" value={index}
+            onChange={e=>setIndex(Number(e.target.value))}>
+            {entries.map((item,i) => <option key={item.provider} value={i}>Server {i+1}</option>)}
+          </select>
+        </label>
+      </div>
       <ExternalMovie key={current.url} source={{...current,title:name}} runtime={runtime} ads={ads}/>
-    }>
-      <div className="mt-4 px-4 sm:px-0">
-        {series && <div className="mb-4 flex flex-wrap gap-2">
-          <select className="mf-select min-h-11 rounded-lg bg-[#242428] px-3 text-sm" aria-label="Season"
-            value={series.season} onChange={e=>changeEpisode(Number(e.target.value))}>
-            {series.seasons.map(n=><option key={n} value={n}>{n===0?"Specials":"Season "+n}</option>)}
-          </select>
-          <select className="mf-select min-h-11 min-w-0 flex-1 basis-52 rounded-lg bg-[#242428] px-3 text-sm"
-            aria-label="Episode" value={episode} onChange={e=>changeEpisode(series.season,Number(e.target.value))}>
-            {series.episodes.map(e=><option key={e.number} value={e.number}>Episode {e.number} {e.name}</option>)}
-          </select>
-        </div>}
-        <div role="group" aria-label="Playback server" className="flex flex-wrap items-center gap-2">
-          {entries.map((item,i) => <button key={item.provider} aria-pressed={index===i}
-            className="min-h-11 cursor-pointer rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-brand"
-            onClick={()=>{
-              setIndex(i);
-              // The server list can be a full screen below the new Play button.
-              dialog.current?.scrollTo(0,0);
-            }}>{item.provider}</button>)}
-        </div>
-        <div className="my-3 flex flex-wrap gap-2">
-          {entries.filter(item=>item.provider==="VidNest" || item.provider===current.provider || item.provider==="VidSrc").map(item=>
-            <a key={item.provider} href={item.url} target="_blank" rel="noopener noreferrer"
-              className="flex min-h-11 items-center justify-center rounded-lg border border-white/25 px-3 text-sm font-semibold hover:bg-white/10">
-              Open {item.provider} ↗
-            </a>)}
-        </div>
-        <p className="text-sm text-white/75">If a server doesn’t work, switch servers or try again in 2 minutes. Thanks for your patience.</p>
-        <p className="mt-1 text-sm text-white/75">Switch servers to watch here. PrimeSrc also offers sandboxed playback. Links marked ↗ open a new tab.</p>
-        <a href={series?"/tv":"/movies"} className="mt-4 inline-block text-sm font-semibold hover:underline">Browse {series?"series":"movies"} →</a>
+    </>}>
+      <div className="mt-4 space-y-6 px-4 sm:px-0">
+        <article className="flex gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {info?.poster && <img src={info.poster} alt="" width={110} height={165} className="h-auto w-24 shrink-0 self-start rounded-lg sm:w-28"/>}
+          <div className="min-w-0 space-y-2">
+            <h2 className="text-2xl font-bold">{title} {series && <span className="text-base font-normal text-white/60">S{series.season} E{episode}</span>}</h2>
+            <p className="text-sm text-white/75">{[info?.rating && "★ "+info.rating.toFixed(1), info?.year, info?.genres, runtime && runtime+" min"].filter(Boolean).join("  ·  ")}</p>
+            {series && <p className="font-semibold">{series.episodes.find(e=>e.number===episode)?.name}</p>}
+            <p className="text-sm text-white/75">{info?.overview}</p>
+            <a href={href} className="inline-flex min-h-11 items-center rounded-lg border border-white/25 px-5 text-sm font-semibold hover:bg-white/10">Details</a>
+          </div>
+        </article>
+        <Games />
       </div>
       {ADS_ENABLED && <div data-ad-slot="watch-below" className="my-6"><AdFrame format="banner"/></div>}
     </WatchLayout>}

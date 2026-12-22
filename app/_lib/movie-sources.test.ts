@@ -42,7 +42,7 @@ it("waits for a viewer action before loading any movie, TV or anime server", () 
         source:{...source,title:"Test"}, runtime:90, ads:true,
       }));
       expect(html).not.toContain("<iframe");
-      expect(html).toContain("Play with "+source.provider);
+      expect(html).toContain("Play now");
       expect(html).toContain("pop-ups");
       expect(html.includes("Try with sandbox on")).toBe(source.provider==="PrimeSrc");
     }
@@ -61,6 +61,11 @@ it("offers skip at seven seconds and starts playback at ten", () => {
   expect(countdown(7000)).toEqual({remaining:3,untilSkip:0});
   expect(countdown(9999).remaining).toBe(1);
   expect(countdown(10000).remaining).toBe(0);
+});
+
+it("holds the opening popup for fifteen seconds", () => {
+  expect(countdown(14999,15).remaining).toBe(1);
+  expect(countdown(15000,15).remaining).toBe(0);
 });
 
 it("spreads random breaks across the feature, leaving the beginning and end clear", () => {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { AdSlot, previewAds } from "@/_components/ad-slot";
 import { PersonCard, PosterCard, Stars } from "@/_components/media";
+import { Games } from "@/_components/games";
 import { Scroller } from "@/_components/scroller";
 import { TrailerPlayer } from "@/_components/trailer-player";
 import type { Detail, Episode } from "@/_lib/catalogue";
@@ -30,13 +31,11 @@ export function DetailView({
   episodes: Episode[] | null;
   streamable: WatchLinks;
 }) {
-  const backdrop = tmdbImage(d.backdropPath, "original");
   const isTv = d.kind === "tv";
   const section = isTv ? { href: "/tv", label: "TV Shows" } : { href: "/movies", label: "Movies" };
 
   const tabs = [
     isTv && d.seasons.length ? { id: "episodes", label: "Episodes" } : null,
-    d.videos.length ? { id: "trailer", label: "Trailers" } : null,
     d.cast.length ? { id: "cast", label: "Top Cast" } : null,
     d.crew.length ? { id: "crew", label: "Crew" } : null,
     { id: "reviews", label: "User Reviews" },
@@ -63,42 +62,35 @@ export function DetailView({
   const showSidebar = d.related.length > 18;
   return (
     <main className="pb-16">
-      {/* Backdrop band */}
-      <section aria-hidden className="relative h-[34vh] min-h-56 overflow-hidden bg-neutral-900 sm:h-[52vh]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {backdrop && <img src={backdrop} alt="" fetchPriority="high" className="h-full w-full object-cover" />}
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent" />
-      </section>
-
-      {/* White profile panel */}
-      <section className="bg-white text-neutral-900">
+      {/* Profile panel */}
+      <section className="mf-glass mx-2 mt-4 rounded-3xl text-white sm:mx-6">
         <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-10">
-          <nav aria-label="Breadcrumb" className="mb-4 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+          <nav aria-label="Breadcrumb" className="mb-4 text-xs font-semibold tracking-wider text-white/55 uppercase">
             <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>›</span>{" "}
             <Link href={section.href} className="hover:text-brand">{section.label}</Link> <span aria-hidden>›</span>{" "}
-            <span className="text-neutral-800">{d.title}</span>
+            <span className="text-white">{d.title}</span>
           </nav>
-          <div className="flex flex-col gap-6 border-b border-neutral-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-6 border-b border-white/10 pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="space-y-2">
               <h1 className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[0.08em] uppercase sm:text-4xl">
-                {d.title} {d.year && <span className="align-middle font-sans text-base font-normal tracking-normal text-neutral-500 normal-case">({isTv && d.endYear && d.endYear !== d.year ? `${d.year}–${d.endYear}` : d.year})</span>}
+                {d.title} {d.year && <span className="align-middle font-sans text-base font-normal tracking-normal text-white/55 normal-case">({isTv && d.endYear && d.endYear !== d.year ? `${d.year}–${d.endYear}` : d.year})</span>}
               </h1>
-              {d.originalTitle && <p className="text-sm text-neutral-500">{d.originalTitle}</p>}
+              {d.originalTitle && <p className="text-sm text-white/55">{d.originalTitle}</p>}
               {d.genres.length > 0 && (
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-white/70">
                   {d.genres.map((g, i) => (
-                    <Fragment key={g.id}>{i > 0 && <span aria-hidden className="mx-2 text-neutral-300">|</span>}<Link href={`${section.href}?genre=${g.id}`} className="hover:text-brand">{g.name}</Link></Fragment>
+                    <Fragment key={g.id}>{i > 0 && <span aria-hidden className="mx-2 text-white/30">|</span>}<Link href={`${section.href}?genre=${g.id}`} className="hover:text-brand">{g.name}</Link></Fragment>
                   ))}
                 </p>
               )}
-              <Stars rating={d.rating} light className="[&>span]:text-neutral-500" />
+              <Stars rating={d.rating} light className="[&>span]:text-white/55" />
             </div>
             {facts.length > 0 && (
               <dl className="flex flex-wrap gap-x-6 gap-y-3">
                 {facts.map(([k, v], i) => (
                   <div key={k} className="flex items-center gap-6">
-                    {i > 0 && <span aria-hidden className="hidden text-neutral-300 sm:block">›</span>}
-                    <div><dt className="text-[10px] font-extrabold tracking-[0.15em] text-neutral-900 uppercase">{k}</dt><dd className="text-sm text-neutral-600">{v}</dd></div>
+                    {i > 0 && <span aria-hidden className="hidden text-white/30 sm:block">›</span>}
+                    <div><dt className="text-[10px] font-extrabold tracking-[0.15em] text-white uppercase">{k}</dt><dd className="text-sm text-white/70">{v}</dd></div>
                   </div>
                 ))}
               </dl>
@@ -106,7 +98,8 @@ export function DetailView({
           </div>
 
           <div className="grid gap-8 pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="flex gap-5">
+            <div className="space-y-5">
+              <div className="flex gap-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {d.posterPath && <img src={tmdbImage(d.posterPath, "w342")!} alt={`Poster for ${d.title}`} width={228} height={342} className="w-32 shrink-0 self-start rounded shadow-xl sm:w-44" />}
               <div className="min-w-0 space-y-3 text-sm">
@@ -114,7 +107,7 @@ export function DetailView({
                   (list as typeof d.cast).length ? (
                     <div key={label as string}>
                       <p className="text-[10px] font-extrabold tracking-[0.15em] uppercase">{label as string}</p>
-                      <p className="text-neutral-600">{(list as typeof d.cast).map((p, i) => <Fragment key={p.id}>{i > 0 && ", "}<Link href={`/person/${p.id}`} className="hover:text-brand">{p.name}</Link></Fragment>)}</p>
+                      <p className="text-white/70">{(list as typeof d.cast).map((p, i) => <Fragment key={p.id}>{i > 0 && ", "}<Link href={`/person/${p.id}`} className="hover:text-brand">{p.name}</Link></Fragment>)}</p>
                     </div>
                   ) : null,
                 )}
@@ -122,28 +115,32 @@ export function DetailView({
                   <details className="group">
                     <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                       <p className="text-[10px] font-extrabold tracking-[0.15em] uppercase">Plot</p>
-                      <p className="line-clamp-4 text-neutral-600 group-open:line-clamp-none">{d.overview}</p>
-                      {d.overview.length > 220 && <span className="mt-2 inline-block bg-neutral-900 px-4 py-1.5 text-[10px] font-bold tracking-[0.15em] text-white uppercase group-open:hidden">Read more</span>}
+                      <p className="line-clamp-4 text-white/70 group-open:line-clamp-none">{d.overview}</p>
+                      {d.overview.length > 220 && <span className="mt-2 inline-block bg-white/15 px-4 py-1.5 text-[10px] font-bold tracking-[0.15em] text-white uppercase group-open:hidden">Read more</span>}
                     </summary>
                   </details>
                 )}
                 <div className="flex flex-wrap gap-3 pt-1">
                   {isTv && (season===null || !episodes?.length) ?
-                    <p className="text-sm text-neutral-600">No episodes available for this season.</p> :
-                    <EmbeddedTitle id={d.id} title={d.title} runtime={d.runtime} adPreview={previewAds}
+                    <p className="text-sm text-white/70">No episodes available for this season.</p> :
+                    <EmbeddedTitle info={{poster:tmdbImage(d.posterPath,"w185"), year:d.year, rating:d.rating, genres:d.genres.map(g=>g.name).join(" · "), overview:d.overview}} id={d.id} title={d.title} runtime={d.runtime} adPreview={previewAds}
                       series={isTv && season!==null ? {
                         season, seasons:d.seasons.map(s=>s.number),
-                        episodes:(episodes??[]).map(({number,name,runtime})=>({number,name,runtime})),
+                        episodes:(episodes??[]).map(({number,name,runtime,stillPath})=>({number,name,runtime,stillPath})),
                       } : undefined}/>}
                 </div>
-                <AdSlot id="detail-under-actions" className="pt-4" />
+              </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <AdSlot id="detail-box-1" format="rectangle" />
+                <AdSlot id="detail-box-2" format="rectangle" />
               </div>
             </div>
             <div className="space-y-5">
-              <ul className="flex border-b border-neutral-200 pb-4">
+              <ul className="flex border-b border-white/10 pb-4">
                 {icons.map((ic) => (
-                  <li key={ic.id} className="flex-1 border-neutral-200 text-center not-first:border-l">
-                    <a href={`#${ic.id}`} className="group flex flex-col items-center gap-1.5 text-[11px] font-semibold text-neutral-700 hover:text-brand">
+                  <li key={ic.id} className="flex-1 border-white/10 text-center not-first:border-l">
+                    <a href={`#${ic.id}`} className="group flex flex-col items-center gap-1.5 text-[11px] font-semibold text-white/75 hover:text-brand">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white transition group-hover:scale-110">
                         <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ic.path} /></svg>
                       </span>
@@ -153,7 +150,7 @@ export function DetailView({
                 ))}
               </ul>
               {d.videos.length > 0 && (
-                <div>
+                <div id="trailer" className="scroll-mt-32">
                   <p className="mb-2 text-[10px] font-extrabold tracking-[0.15em] uppercase">Trailer</p>
                   <TrailerPlayer videos={d.videos.slice(0, 1)} backdrop={tmdbImage(d.backdropPath, "w780")} title={d.title} />
                 </div>
@@ -164,15 +161,15 @@ export function DetailView({
       </section>
 
       {d.tagline && (
-        <section className="bg-neutral-200 py-8 text-center text-neutral-700">
+        <section className="py-8 text-center text-white/75">
           <p className="mx-auto max-w-3xl px-5 font-serif text-lg italic">“{d.tagline}”</p>
-          <p className="mt-2 text-[10px] font-extrabold tracking-[0.2em] text-neutral-900 uppercase">{d.title}</p>
+          <p className="mt-2 text-[10px] font-extrabold tracking-[0.2em] text-white uppercase">{d.title}</p>
         </section>
       )}
 
-      <AdSlot id="detail-before-related" className="bg-white px-4 pb-8 pt-4" />
+      <AdSlot id="detail-before-related" className="px-4 pb-8 pt-4" />
       {d.related.length > 0 && (
-        <section aria-label="Related" className="bg-brand py-10">
+        <section aria-label="Related" className="mf-reveal bg-brand py-10">
           <div className="mx-auto max-w-[1600px] px-5 sm:px-10">
             <h2 className="mf-heading mb-6 flex items-center gap-6 text-xl text-white sm:text-2xl">
               <span aria-hidden className="h-px flex-1 bg-white/70" />Related {isTv ? "shows" : "movies"}<span aria-hidden className="h-px flex-1 bg-white/70" />
@@ -189,7 +186,7 @@ export function DetailView({
       )}
 
       <div className="mx-auto max-w-[1600px] px-5 pt-8 sm:px-10">
-        <nav aria-label="Sections" className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden sticky top-16 z-30 -mx-5 mb-6 flex gap-6 overflow-x-auto border-b border-white/10 bg-[#08080a]/95 px-5 backdrop-blur sm:-mx-10 sm:px-10">
+        <nav aria-label="Sections" className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden sticky top-[76px] z-30 -mx-5 mb-6 flex gap-6 overflow-x-auto border-b border-white/10 bg-[#08080a]/95 px-5 backdrop-blur sm:-mx-10 sm:px-10">
           {tabs.map((t) => (
             <a key={t.id} href={`#${t.id}`} className="border-b-2 border-transparent py-3 text-sm font-semibold whitespace-nowrap text-white/70 hover:border-brand hover:text-white">{t.label}</a>
           ))}
@@ -217,7 +214,7 @@ export function DetailView({
                 {episodes === null ? (
                   <p className="text-white/50">Episode list unavailable right now.</p>
                 ) : (
-                  <ol className="space-y-3">
+                  <ol key={season} className="max-h-[75vh] space-y-3 overflow-y-auto pr-1">
                     {episodes.map((e) => (
                       <li key={e.number} className="flex gap-4 rounded-lg border border-white/5 bg-white/[0.03] p-3">
                         <span className="hidden w-6 shrink-0 self-center text-center text-2xl text-white/40 sm:block">{e.number}</span>
@@ -231,9 +228,9 @@ export function DetailView({
                             <span className="text-xs font-normal text-white/50">{[runtime(e.runtime), fmtDate(e.airDate), e.rating ? `★ ${e.rating.toFixed(1)}` : null].filter(Boolean).join(" · ")}</span>
                           </p>
                           <p className="mt-1 line-clamp-3 text-sm text-white/65">{e.overview || "No description yet."}</p>
-                          {season!==null && <a href={episodeHref(d.id,season,e.number)} target="_blank" rel="noopener"
+                          {season!==null && <Link scroll={false} href={episodeHref(d.id,season,e.number)}
                             className="mt-2 inline-flex min-h-10 items-center rounded-md bg-brand px-3 text-sm font-bold text-white hover:bg-brand-dark"
-                            aria-label={`Watch season ${season} episode ${e.number}`}>▶ Watch free</a>}
+                            aria-label={`Watch season ${season} episode ${e.number}`}>▶ Watch free</Link>}
                         </div>
                       </li>
                     ))}
@@ -242,13 +239,6 @@ export function DetailView({
                 {d.nextEpisode && (
                   <p className="text-sm text-white/60">Next: S{d.nextEpisode.season} E{d.nextEpisode.episode} “{d.nextEpisode.name}” on {fmtDate(d.nextEpisode.airDate)}</p>
                 )}
-              </section>
-            )}
-
-            {d.videos.length > 0 && (
-              <section id="trailer" className="scroll-mt-32 space-y-4">
-                <h2 className="text-xl font-semibold">Trailers &amp; videos</h2>
-                <TrailerPlayer videos={d.videos} backdrop={tmdbImage(d.backdropPath, "w1280")} title={d.title} />
               </section>
             )}
 
@@ -262,6 +252,8 @@ export function DetailView({
                 </Scroller>
               </section>
             )}
+
+            <AdSlot id="detail-after-cast" />
 
             {d.crew.length > 0 && (
               <section id="crew" className="scroll-mt-32 space-y-3">
@@ -344,6 +336,7 @@ export function DetailView({
             </ul>
           </aside>}
         </div>
+        <Games className="mt-12" />
       </div>
     </main>
   );

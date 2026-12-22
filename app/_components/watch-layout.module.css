@@ -6,11 +6,19 @@
 }
 .stage, .below {min-width: 0}
 .side {display: none}
+.aside {margin-top: 16px; min-width: 0}
+@media (min-width: 1024px) {
+  .layout[data-aside=true] {grid-template-columns: minmax(0, 1420px)}
+  .layout[data-aside=true] .stage {display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 16px; align-items: start}
+  .layout[data-aside=true] .stage > :not(.aside) {grid-column: 1}
+  .layout[data-aside=true] .aside {grid-column: 2; grid-row: 1 / span 4; margin-top: 0}
+}
 @media (min-width: 1280px) and (min-height: 480px) {
   .layout[data-preview=true] {
     grid-template-columns: 160px minmax(0, 1104px) 160px;
     column-gap: 24px;
   }
+  .layout[data-preview=true][data-aside=true] {grid-template-columns: 160px minmax(0, 1420px) 160px}
   .layout[data-preview=true] .below {grid-column: 2}
   .side {display: block; align-self: center}
 }

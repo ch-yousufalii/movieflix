@@ -132,7 +132,7 @@ export function PersonCard({ p, wide = false }: { p: Person; wide?: boolean }) {
 }
 
 /** Horizontal card (poster, title, stars, red Watch button) for "Latest on MovieFlix". */
-export function LatestCard({ m, href, watchHref }: { m: { title: string; year: string | null; rating: number | null; image: string | null; overview?: string }; href: string; watchHref: string }) {
+export function LatestCard({ m, href }: { m: { title: string; year: string | null; rating: number | null; image: string | null; overview?: string }; href: string }) {
   return (
     <div className="mf-card flex gap-3 rounded-xl bg-white p-2.5 text-neutral-900 shadow-lg">
       <Link href={href} className="aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-md bg-neutral-200 sm:w-24">
@@ -143,7 +143,7 @@ export function LatestCard({ m, href, watchHref }: { m: { title: string; year: s
         <p className="text-xs text-neutral-500">{m.year}</p>
         <Stars rating={m.rating} light className="mt-1 [&>span]:text-neutral-500" />
         {m.overview && <p className="mt-1 line-clamp-2 text-xs text-neutral-600">{m.overview}</p>}
-        <a href={watchHref} className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-dark">▶ Watch free</a>
+        <Link href={href} className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-dark">▶ Watch free</Link>
       </div>
     </div>
   );

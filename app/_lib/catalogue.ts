@@ -99,6 +99,39 @@ export async function homeRows(): Promise<Row[]> {
   return rows.filter((r) => r.items.length);
 }
 
+/** Logo paths for the streaming services, keyed by TMDB provider id. */
+export async function serviceLogos(): Promise<Record<number, string>> {
+  "use cache";
+  cacheTag("tmdb");
+  cacheLife("days");
+  const all = await Promise.all((["movie", "tv"] as const).map((kind) =>
+    tmdbFetch<{ results: { provider_id: number; logo_path: string }[] }>(`/watch/providers/${kind}`, { ...EN, watch_region: "US" })
+      .then((r) => r.results).catch(() => [])));
+  return Object.fromEntries(all.flat().map((p) => [p.provider_id, p.logo_path]));
+}
+
+export async function byService(kind: Kind, provider: number, page: number) {
+  "use cache";
+  cacheTag("tmdb");
+  cacheLife("hours");
+  return list(`/discover/${kind}`, kind, {
+    with_watch_providers: String(provider), watch_region: "US", sort_by: "popularity.desc", include_adult: "false", page: String(page),
+  });
+}
+
+/** This year's released films, most popular first. */
+export async function latestReleases(): Promise<MediaCard[]> {
+  "use cache";
+  cacheTag("tmdb");
+  cacheLife("hours");
+  const today = new Date().toISOString().slice(0, 10);
+  const r = await list("/discover/movie", "movie", {
+    primary_release_year: today.slice(0, 4), "primary_release_date.lte": today, with_original_language: "en",
+    sort_by: "popularity.desc", include_adult: "false",
+  });
+  return r.items.slice(0, 12);
+}
+
 /**
  * Recent US films in English for the home carousel: at least one animated and one Marvel title among them,
  * in a different order each time the cache is rebuilt.

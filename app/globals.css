@@ -177,8 +177,8 @@ video::cue {
 /* Frosted glass over soft colour glows. The glows are plain gradients, so they cost nothing to scroll. */
 body {
   background:
-    radial-gradient(60rem 40rem at 10% 8%, rgba(229, 9, 20, .16), transparent 70%),
-    radial-gradient(50rem 36rem at 92% 30%, rgba(90, 60, 220, .14), transparent 70%),
+    radial-gradient(60rem 40rem at 10% 8%, rgba(229, 9, 20, .22), transparent 70%),
+    radial-gradient(50rem 36rem at 92% 30%, rgba(100, 70, 230, .2), transparent 70%),
     radial-gradient(55rem 40rem at 30% 75%, rgba(229, 100, 20, .10), transparent 70%),
     var(--background);
   background-attachment: fixed;

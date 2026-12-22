@@ -8,11 +8,10 @@ export function countdown(elapsedMs: number, total = adSeconds) {
   return { remaining: Math.max(0, total - seconds), untilSkip: Math.max(0, skipAfter - seconds) };
 }
 
-// Evenly spaced breaks with jitter. Leave the opening and closing scenes clear.
+// Two breaks in every video, one at a random moment in each half, clear of the opening and the ending.
 export function adPoints(duration: number, random = Math.random) {
-  if (!Number.isFinite(duration) || duration <= 120) return [];
-  const count = Math.min(5, Math.floor(duration / (25 * 60)));
-  return Array.from({length:count}, (_, i) => duration * (i + 0.85 + 0.3 * random()) / (count + 1));
+  if (!Number.isFinite(duration) || duration <= 0) return [];
+  return [0.12, 0.52].map(from => duration * (from + 0.33 * random()));
 }
 
 export function playerEvent(message: unknown) {

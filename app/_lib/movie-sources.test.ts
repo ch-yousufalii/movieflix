@@ -68,14 +68,14 @@ it("holds the opening popup for fifteen seconds", () => {
   expect(countdown(15000,15).remaining).toBe(0);
 });
 
-it("spreads random breaks across the feature, leaving the beginning and end clear", () => {
-  expect(adPoints(100)).toEqual([]);
-  for (const duration of [1800,5400,7200,10800]) {
-    const points=adPoints(duration);
-    expect(points.length).toBe(Math.min(5, Math.floor(duration/1500)));
-    expect(points[0]).toBeGreaterThan(duration*0.1);
-    expect(points.at(-1)).toBeLessThan(duration*0.9);
-    expect(points).toEqual([...points].sort((a,b)=>a-b));
+it("places two random breaks in any video, leaving the beginning and end clear", () => {
+  expect(adPoints(0)).toEqual([]);
+  for (const duration of [120,1440,3600,10800]) for (const random of [() => 0, () => 0.999]) {
+    const [first,second]=adPoints(duration,random);
+    expect(adPoints(duration,random)).toHaveLength(2);
+    expect(first).toBeGreaterThan(duration*0.1);
+    expect(second).toBeGreaterThan(first);
+    expect(second).toBeLessThan(duration*0.9);
   }
 });
 

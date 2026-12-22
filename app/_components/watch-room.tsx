@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ADS_ENABLED } from "@/_lib/site";
 import { Games } from "./games";
+import { GamesPromo } from "./games-promo";
 import { EpisodePanel, type PanelEpisode } from "./episode-panel";
 import { playbackSources } from "@/_lib/movie-sources";
 import { AdFrame } from "./ad-frame";
@@ -68,15 +69,14 @@ function WatchRoom({info,id,title,runtime,adPreview,series,episode,preferred}:Pr
     </div> : <WatchLayout preview={adPreview} aside={series && episode!==undefined &&
       <EpisodePanel id={id} seasons={series.seasons} season={series.season} episode={episode} episodes={series.episodes} server={current.provider}/>} player={
       <>
-      <div className="mb-3 px-4 sm:px-0">
-        <label className="flex flex-wrap items-center gap-3 text-sm font-semibold">Try different servers
-          <select className="mf-select flex h-11 items-center rounded-lg bg-[#242428] px-3 py-0" value={index}
-            onChange={e=>setIndex(Number(e.target.value))}>
-            {entries.map((item,i) => <option key={item.provider} value={i}>Server {i+1}</option>)}
-          </select>
-        </label>
-      </div>
-      <ExternalMovie key={current.url} source={{...current,title:name}} runtime={runtime} ads={ads}/>
+      <ExternalMovie key={current.url} source={{...current,title:name}} runtime={runtime} ads={ads} servers={
+        <div role="group" aria-label="Try different servers" className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-xs font-extrabold tracking-widest text-white/55 uppercase">Servers</span>
+          {entries.map((item,i) => <button key={item.provider} type="button" aria-pressed={index===i} onClick={()=>setIndex(i)}
+            className="min-h-11 cursor-pointer rounded-full bg-white/10 px-4 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-black">
+            Server {i+1}</button>)}
+        </div>
+      }/>
     </>}>
       <div className="mt-4 space-y-6 px-4 sm:px-0">
         <article className="flex gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -94,5 +94,6 @@ function WatchRoom({info,id,title,runtime,adPreview,series,episode,preferred}:Pr
       </div>
       {ADS_ENABLED && <div data-ad-slot="watch-below" className="my-6"><AdFrame format="banner"/></div>}
     </WatchLayout>}
+    {!preroll && <GamesPromo/>}
   </dialog>;
 }

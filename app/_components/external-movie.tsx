@@ -10,15 +10,16 @@ import type { Source } from "@/_lib/movie-sources";
 // The sponsor tab opens once per title per page load, not on every retry or server switch.
 const sponsored = new Set<string>();
 
-type PlayerProps = {source:Source & {title:string}; runtime:number|null; ads:boolean};
+type PlayerProps = {source:Source & {title:string}; runtime:number|null; ads:boolean; servers?:React.ReactNode};
 
 export function ExternalMovie(props: PlayerProps) {
   // A shared URL can select a server, but only a viewer action can load a standard embed.
   const [mode,setMode] = useState<"standard"|"sandbox"|null>(null);
   const [attempt,setAttempt] = useState(0);
-  const {source} = props;
-  if (!mode) return (
-    <div className="flex aspect-video min-h-52 max-h-[70vh] w-full flex-col items-center justify-center gap-3 rounded-lg bg-black px-5 text-center">
+  const {source, servers} = props;
+  return <>
+    {mode ? <PlayerFrame key={attempt} {...props} sandboxed={mode==="sandbox"}/> :
+    <div className="flex aspect-video min-h-52 max-h-[70vh] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-black px-5 text-center">
       <button type="button" onClick={()=>{
         if (ADS_ENABLED && !sponsored.has(source.title)) {
           sponsored.add(source.title);
@@ -26,27 +27,25 @@ export function ExternalMovie(props: PlayerProps) {
         }
         setMode("standard");
       }} aria-describedby="player-notice"
-        className="min-h-12 cursor-pointer rounded-lg bg-brand px-6 py-3 font-bold text-white hover:bg-brand-dark">
+        className="min-h-12 cursor-pointer rounded-full bg-brand px-8 py-3 font-bold text-white shadow-lg shadow-brand/30 hover:bg-brand-dark">
         ▶ Play now
       </button>
-      <p id="player-notice" className="max-w-md text-sm text-white/75">
+      <p id="player-notice" className="max-w-md text-sm text-white/65">
         This player may open pop-ups. Close them and ignore download requests.
       </p>
       {source.provider==="PrimeSrc" && <button type="button" onClick={()=>setMode("sandbox")}
         className="min-h-11 cursor-pointer px-3 text-sm font-semibold text-white/90 underline">
         Try with sandbox on
       </button>}
-    </div>
-  );
-  return <>
-    <PlayerFrame key={attempt} {...props} sandboxed={mode==="sandbox"}/>
-    <div className="mt-2 flex items-center justify-between gap-2 px-4 text-sm sm:px-0">
-      <span className="text-white/75">{mode==="sandbox" ? "Sandbox on" : "If a pop-up opens, close it and press Play again."}</span>
-      <button type="button" onClick={()=>setAttempt(n=>n+1)}
-        className="min-h-11 shrink-0 cursor-pointer rounded-lg border border-white/25 px-3 font-semibold hover:bg-white/10">
-        Retry player
+    </div>}
+    <div className="mf-glass mt-3 flex flex-wrap items-center gap-3 rounded-2xl p-3">
+      {servers}
+      <button type="button" disabled={!mode} onClick={()=>setAttempt(n=>n+1)}
+        className="min-h-11 shrink-0 cursor-pointer rounded-full sm:ml-auto border border-white/25 px-5 text-sm font-semibold hover:bg-white/10 disabled:cursor-default disabled:opacity-40">
+        ↻ Retry player
       </button>
     </div>
+    {mode && <p className="mt-2 px-1 text-xs text-white/55">{mode==="sandbox" ? "Sandbox on." : "If a pop-up opens, close it and press play again. If it does not play, try another server."}</p>}
   </>;
 }
 
@@ -60,10 +59,15 @@ function PlayerFrame({source, runtime, ads, sandboxed}: PlayerProps & {sandboxed
 
   useEffect(() => {
     if (!ads) return;
-    // If the provider never reports progress, use a non-blocking banner.
-    const timers = adPoints((runtime || 90)*60).map(seconds => window.setTimeout(() => {
-        if (!document.hidden && !document.fullscreenElement) setAd("banner");
-      },seconds*1000));
+    // Without progress reports from the provider, the two breaks run on the clock from the moment Play was pressed.
+    const timers:number[] = [];
+    function show(after:number) {
+      timers.push(window.setTimeout(() => {
+        if (document.hidden || document.fullscreenElement) show(20_000);
+        else setAd("banner");
+      },after));
+    }
+    adPoints((runtime || 90)*60).forEach(seconds => show(seconds*1000));
     const cancelBanners = () => timers.forEach(clearTimeout);
     if (!controlled) return cancelBanners;
 
@@ -111,7 +115,7 @@ function PlayerFrame({source, runtime, ads, sandboxed}: PlayerProps & {sandboxed
       className="block aspect-video max-h-[70vh] w-full rounded-lg border-0 bg-black"
       sandbox={sandboxed ? "allow-scripts allow-same-origin" : undefined} referrerPolicy="origin"
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-    {ad && <div className={ad==="resume" ? "absolute inset-0 flex items-center overflow-auto bg-black/90" : "mt-3"}>
+    {ad && <div className={ad==="resume" ? "absolute inset-0 flex items-center overflow-auto bg-black/90" : "absolute inset-x-0 bottom-0 mx-auto max-w-lg p-2"}>
       <WatchAd mode={ad} onDone={()=>{
         setAd(null);
         if (ad==="resume") command("play");

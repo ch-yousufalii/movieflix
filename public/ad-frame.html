@@ -12,6 +12,17 @@ if(Object.prototype.hasOwnProperty.call(KEYS,size)){
   window.retry=function(){
     var tries=+new URLSearchParams(location.search).get("try")||0;
     if(tries<2) setTimeout(function(){location.replace(location.pathname+"?size="+size+"&try="+(tries+1));},2000);
+    else house();
+  };
+  // Never leave an empty box: show our own games site instead.
+  window.house=function(){
+    var tall=+wh[1]>100, a=document.createElement("a"), img=new Image(), text=document.createElement("b");
+    a.href="https://renderingarcade.games"; a.target="_blank"; a.rel="noopener";
+    a.style.cssText="display:flex;box-sizing:border-box;width:"+wh[0]+"px;height:"+wh[1]+"px;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:#17141a;color:#fff;font:800 15px system-ui,sans-serif;text-align:center;text-decoration:none;flex-direction:"+(tall?"column":"row");
+    img.src="https://pub-d61b25fecbf14204ab5585517b48e41d.r2.dev/games/blob-merge/media/thumb-320.webp"; img.alt="";
+    img.style.cssText=tall?"width:100%;height:auto":"height:100%;width:auto";
+    text.textContent="Play free games \u25B6"; text.style.padding="0 6px";
+    a.appendChild(img); a.appendChild(text); document.body.appendChild(a);
   };
   document.write('<script data-cfasync="false" onerror="retry()" src="https://bancadeltempoidea.org/22/'+KEYS[size]+'"><\/script>');
 }

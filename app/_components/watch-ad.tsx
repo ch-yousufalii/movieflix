@@ -31,7 +31,7 @@ export function WatchAd({onDone, mode}: {onDone:()=>void; mode:"start"|"resume"|
     {ADS_ENABLED ? <AdFrame format="banner"/> : <strong>Ad preview</strong>}
     <progress max={adSeconds} value={adSeconds-clock.remaining} className="h-1 w-3/4 max-w-md accent-brand" />
     <div className="flex min-h-9 flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2">
-      <span role="timer">{mode==="banner" ? "Ad ends" : mode==="start" ? "Please wait · Player opens" : "Movie resumes"} in {clock.remaining}s</span>
+      <span role="timer">{mode==="banner" ? "Ad ends" : mode==="start" ? "Please wait · Player opens" : "Playback resumes"} in {clock.remaining}s</span>
       {clock.untilSkip > 0 ? <span className="text-white/65">Skip in {clock.untilSkip}s</span> :
         <button type="button" className="cursor-pointer rounded-md bg-white px-4 py-2 font-semibold text-black" onClick={finish}>Skip ad →</button>}
     </div>

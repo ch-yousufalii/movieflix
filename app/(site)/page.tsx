@@ -21,7 +21,7 @@ const toSlide = (m: MediaCard): Slide => ({
   image: tmdbImage(m.backdropPath ?? m.posterPath, "w1280"),
   meta: [m.year, m.kind === "tv" ? "Series" : "Movie", m.rating ? `★ ${m.rating.toFixed(1)}` : null].filter(Boolean).join(" · "),
   href: mediaHref(m),
-  watchHref: m.kind==="movie" ? watchHref(m.id) : null,
+  watchHref: m.kind==="movie" ? watchHref(m.id) : `/tv/${m.id}?watch=1`,
 });
 
 export default async function HomePage() {

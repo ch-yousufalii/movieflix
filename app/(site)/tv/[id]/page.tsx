@@ -13,11 +13,9 @@ export async function generateMetadata(props: PageProps<"/tv/[id]">): Promise<Me
   const id = idOf((await props.params).id);
   const d = id ? await getDetail("tv", id) : null;
   if (!d) return { title: "Not found", robots: { index: false } };
-  // "Watch online free" only for titles people can actually play here; the rest are info pages.
-  const playable = !!watchLinks[`tv:${d.id}`];
   const name = d.year ? `${d.title} (TV Series ${d.year})` : d.title;
-  const title = playable ? `Watch ${name} Online Free` : `${name}: Trailer, Cast & Reviews`;
-  const lead = playable ? `Watch ${d.title} online free on ${SITE_NAME}. ` : `${d.title}: trailer, cast, ratings and reviews. `;
+  const title = `Watch ${name} Online Free`;
+  const lead = `Browse seasons and watch episodes of ${d.title} on ${SITE_NAME}. `;
   const description = (lead + (d.overview || "")).slice(0, 160);
   const image = tmdbImage(d.backdropPath, "w1280");
   return {
@@ -37,8 +35,11 @@ export default async function TvPage(props: PageProps<"/tv/[id]">) {
   const numbers = d.seasons.map((s) => s.number);
   const firstRegular = d.seasons.find((s) => s.number > 0)?.number ?? numbers[0] ?? null;
   const asked = Number(Array.isArray(sp.season) ? sp.season[0] : sp.season);
+  // A shared watch URL must not silently open a different episode.
+  if (sp.watch==="1" && sp.season!==undefined && !numbers.includes(asked)) notFound();
   const season = numbers.includes(asked) ? asked : firstRegular;
   const s = season !== null ? await getSeason(d.id, season) : null;
+  if (sp.watch==="1" && sp.episode!==undefined && s && !s.episodes.some(e=>e.number===Number(sp.episode))) notFound();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(detailJsonLd(d, `${SITE_URL}/tv/${d.id}`)).replace(/</g, "\\u003c") }} />

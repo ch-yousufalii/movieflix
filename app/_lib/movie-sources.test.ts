@@ -1,17 +1,35 @@
 import { expect, it } from "vitest";
 import films from "@/_data/films.json";
-import { movieSources } from "./movie-sources";
+import { episodeHref, playbackSources } from "./movie-sources";
 import { adPoints, countdown, playerEvent } from "./ad-timing";
 import { GET } from "@/api/videos/[kind]/[id]/route";
 
-it("resolves both servers for the old catalogue, new releases and IDs outside the trial", () => {
+it("generates movie URLs for the old catalogue, new releases and IDs outside the trial", () => {
   for (const id of [...films.map(f=>f.tmdbId), 42, 940009, 10000001]) {
-    expect(movieSources("movie",id,"Example").map(source=>source.url)).toEqual([
-      "https://vidrock.to/movie/"+id, "https://vidsrc.sh/embed/movie/"+id,
+    expect(playbackSources(id).map(source=>source.url)).toEqual([
+      "https://vidrock.to/movie/"+id, "https://primesrc.me/embed/movie?tmdb="+id,
+      "https://111movies.net/movie/"+id, "https://vidsrc.sh/embed/movie/"+id,
+      "https://vidnest.fun/movie/"+id,
     ]);
   }
-  expect(movieSources("tv",42,"Series")).toEqual([]);
-  for (const id of [0,-10,1.5,NaN,Infinity]) expect(movieSources("movie",id,"Bad")).toEqual([]);
+  for (const id of [0,-10,1.5,NaN,Infinity]) expect(playbackSources(id)).toEqual([]);
+});
+
+it("uses the show ID and same episode on every provider, including specials", () => {
+  for (const season of [0,1,5]) {
+    const entries=playbackSources(1396,{season,episode:3});
+    expect(entries.map(entry=>entry.url)).toEqual([
+      `https://vidrock.to/tv/1396/${season}/3`,
+      `https://primesrc.me/embed/tv?tmdb=1396&season=${season}&episode=3`,
+      `https://111movies.net/tv/1396/${season}/3`,
+      `https://vidsrc.sh/embed/tv/1396/${season}/3`,
+      `https://vidnest.fun/tv/1396/${season}/3`,
+    ]);
+    expect(entries.filter(e=>e.newTab).map(e=>e.provider)).toEqual(["VidNest"]);
+    expect(episodeHref(1396,season,3)).toBe(`/tv/1396?watch=1&season=${season}&episode=3`);
+  }
+  expect(playbackSources(1396,{season:-1,episode:1})).toEqual([]);
+  expect(playbackSources(1396,{season:1,episode:0})).toEqual([]);
 });
 
 it("stops returning saved sources and signed playback links", async () => {

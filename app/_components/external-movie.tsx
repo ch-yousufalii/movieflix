@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { adPoints, playerEvent } from "@/_lib/ad-timing";
 import { WatchAd } from "./watch-ad";
-import type { Embed } from "./embedded-title";
+import type { Source } from "@/_lib/movie-sources";
 
-export function ExternalMovie({source, runtime, ads}: {source:Embed; runtime:number|null; ads:boolean}) {
+export function ExternalMovie({source, runtime, ads}: {source:Source & {title:string}; runtime:number|null; ads:boolean}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ad, setAd] = useState<"resume"|"banner"|null>(null);
   const controlled = source.provider === "VidSrc";

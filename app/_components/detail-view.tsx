@@ -1,5 +1,5 @@
 import { EmbeddedTitle } from "@/_components/embedded-title";
-import { RequestTitle } from "@/_components/request-title";
+import { episodeHref } from "@/_lib/movie-sources";
 import Link from "next/link";
 import { Fragment } from "react";
 import { AdSlot, previewAds } from "@/_components/ad-slot";
@@ -33,10 +33,9 @@ export function DetailView({
   const backdrop = tmdbImage(d.backdropPath, "original");
   const isTv = d.kind === "tv";
   const section = isTv ? { href: "/tv", label: "TV Shows" } : { href: "/movies", label: "Movies" };
-  const regularSeasons = d.seasons.filter((s) => s.number > 0);
 
   const tabs = [
-    isTv && regularSeasons.length ? { id: "episodes", label: "Episodes" } : null,
+    isTv && d.seasons.length ? { id: "episodes", label: "Episodes" } : null,
     d.videos.length ? { id: "trailer", label: "Trailers" } : null,
     d.cast.length ? { id: "cast", label: "Top Cast" } : null,
     d.crew.length ? { id: "crew", label: "Crew" } : null,
@@ -55,7 +54,7 @@ export function DetailView({
   ].filter((x): x is [string, string] => !!x);
   const icons: { id: string; label: string; path: string }[] = [
     d.cast.length ? { id: "cast", label: "Cast & Crew", path: "M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm11 10v-2a4 4 0 0 0-3-3.87M16 2.13a4 4 0 0 1 0 7.75" } : null,
-    isTv && regularSeasons.length ? { id: "episodes", label: "Episodes", path: "M4 6h16M4 12h16M4 18h10" } : null,
+    isTv && d.seasons.length ? { id: "episodes", label: "Episodes", path: "M4 6h16M4 12h16M4 18h10" } : null,
     d.videos.length ? { id: "trailer", label: "Videos", path: "M15 10l5-3v10l-5-3M3 6h12v12H3z" } : null,
     { id: "reviews", label: "Reviews", path: "M7 8h10M7 12h6m-9 8 3-3h11a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v15Z" },
     { id: "details", label: "Facts", path: "M12 16v-4m0-4h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" },
@@ -129,9 +128,13 @@ export function DetailView({
                   </details>
                 )}
                 <div className="flex flex-wrap gap-3 pt-1">
-                  {isTv
-                    ? <RequestTitle key={`tv-${d.id}`} id={d.id} kind="tv" title={d.title} year={d.year} />
-                    : <EmbeddedTitle id={d.id} title={d.title} runtime={d.runtime} adPreview={previewAds}/>}
+                  {isTv && (season===null || !episodes?.length) ?
+                    <p className="text-sm text-neutral-600">No episodes available for this season.</p> :
+                    <EmbeddedTitle id={d.id} title={d.title} runtime={d.runtime} adPreview={previewAds}
+                      series={isTv && season!==null ? {
+                        season, seasons:d.seasons.map(s=>s.number),
+                        episodes:(episodes??[]).map(({number,name,runtime})=>({number,name,runtime})),
+                      } : undefined}/>}
                 </div>
                 <AdSlot id="detail-under-actions" className="pt-4" />
               </div>
@@ -194,11 +197,11 @@ export function DetailView({
 
         <div className={showSidebar ? "grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]" : "min-w-0"}>
           <div className="min-w-0 space-y-12">
-            {isTv && regularSeasons.length > 0 && (
+            {isTv && d.seasons.length > 0 && (
               <section id="episodes" className="scroll-mt-32 space-y-4">
                 <h2 className="text-xl font-semibold">Episodes</h2>
                 <ul className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex gap-2 overflow-x-auto pb-1" aria-label="Seasons">
-                  {d.seasons.filter((s) => s.number > 0 || regularSeasons.length === 0).concat(d.seasons.filter((s) => s.number === 0)).map((s) => (
+                  {d.seasons.filter((s) => s.number > 0).concat(d.seasons.filter((s) => s.number === 0)).map((s) => (
                     <li key={s.number} className="shrink-0">
                       <Link
                         href={`?season=${s.number}#episodes`}
@@ -228,6 +231,9 @@ export function DetailView({
                             <span className="text-xs font-normal text-white/50">{[runtime(e.runtime), fmtDate(e.airDate), e.rating ? `★ ${e.rating.toFixed(1)}` : null].filter(Boolean).join(" · ")}</span>
                           </p>
                           <p className="mt-1 line-clamp-3 text-sm text-white/65">{e.overview || "No description yet."}</p>
+                          {season!==null && <a href={episodeHref(d.id,season,e.number)} target="_blank" rel="noopener"
+                            className="mt-2 inline-flex min-h-10 items-center rounded-md bg-brand px-3 text-sm font-bold text-white hover:bg-brand-dark"
+                            aria-label={`Watch season ${season} episode ${e.number}`}>▶ Watch free</a>}
                         </div>
                       </li>
                     ))}

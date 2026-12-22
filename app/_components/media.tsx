@@ -43,7 +43,7 @@ export function PosterCard({ m, streamable, eager }: { m: MediaCard; streamable?
     <Link href={mediaHref(m)} className="group block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand">
       <div className="mf-card relative aspect-[2/3] overflow-hidden rounded-lg bg-white/5 ring-1 ring-white/10">
         <Img src={tmdbImage(m.posterPath, "w342")} alt={m.title} eager={eager} className="h-full w-full transition duration-300 group-hover:scale-105" />
-        <Badge streamable={m.kind==="movie" || streamable} />
+        <Badge streamable={streamable || m.id > 0} />
       </div>
       <p className="mt-2 line-clamp-1 font-[family-name:var(--font-display)] text-[13px] font-bold tracking-wide uppercase">{m.title}</p>
       <div className="flex items-center justify-between gap-2">
@@ -60,7 +60,7 @@ export function WideCard({ m, streamable }: { m: MediaCard; streamable?: boolean
       <div className="mf-card relative aspect-video overflow-hidden rounded-lg bg-white/5 ring-1 ring-white/10">
         <Img src={tmdbImage(m.backdropPath ?? m.posterPath, "w780")} alt={m.title} className="h-full w-full transition duration-300 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-        <Badge streamable={m.kind==="movie" || streamable} />
+        <Badge streamable={streamable || m.id > 0} />
         <div className="absolute inset-x-0 bottom-0 p-3">
           <p className="line-clamp-1 font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wide uppercase italic drop-shadow">{m.title}</p>
           <p className="text-[11px] text-white/70">{[m.year, m.kind === "tv" ? "TV" : "Movie", m.rating ? `★ ${m.rating.toFixed(1)}` : null].filter(Boolean).join(" · ")}</p>
@@ -76,7 +76,7 @@ function Top10Card({ m, rank, streamable }: { m: MediaCard; rank: number; stream
       <span aria-hidden className="-mr-4 font-[family-name:var(--font-display)] text-[7.5rem] leading-[0.8] font-black text-transparent [-webkit-text-stroke:3px_rgba(229,9,20,0.85)] sm:text-[9rem]">{rank}</span>
       <div className="mf-card relative aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-lg bg-white/5 ring-1 ring-white/10 sm:w-32">
         <Img src={tmdbImage(m.posterPath, "w342")} alt={m.title} className="h-full w-full transition duration-300 group-hover:scale-105" />
-        <Badge streamable={m.kind==="movie" || streamable} />
+        <Badge streamable={streamable || m.id > 0} />
       </div>
     </Link>
   );

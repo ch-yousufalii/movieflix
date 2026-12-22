@@ -14,16 +14,25 @@ if(Object.prototype.hasOwnProperty.call(KEYS,size)){
     if(tries<2) setTimeout(function(){location.replace(location.pathname+"?size="+size+"&try="+(tries+1));},2000);
     else house();
   };
-  // Never leave an empty box: show our own games site instead.
+  // Our own games ad: shown when the ad server can't be reached, and by turns in the side columns.
   window.house=function(){
-    var tall=+wh[1]>100, a=document.createElement("a"), img=new Image(), text=document.createElement("b");
+    var w=+wh[0], h=+wh[1], tall=h>100, a=document.createElement("a"), text=document.createElement("b");
+    var games=["low-sun/media/thumb-9e7d791a-320","drift-drops/media/thumb-320","blob-merge/media/thumb-320","noodle/media/thumb-320","memory-munch/media/thumb-320","sudoku-sprout/media/thumb-320","pipe-pop/media/thumb-320"];
     a.href="https://renderingarcade.games"; a.target="_blank"; a.rel="noopener";
-    a.style.cssText="display:flex;box-sizing:border-box;width:"+wh[0]+"px;height:"+wh[1]+"px;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:#17141a;color:#fff;font:800 15px system-ui,sans-serif;text-align:center;text-decoration:none;flex-direction:"+(tall?"column":"row");
-    img.src="https://pub-d61b25fecbf14204ab5585517b48e41d.r2.dev/games/blob-merge/media/thumb-320.webp"; img.alt="";
-    img.style.cssText=tall?"width:100%;height:auto":"height:100%;width:auto";
-    text.textContent="Play free games \u25B6"; text.style.padding="0 6px";
-    a.appendChild(img); a.appendChild(text); document.body.appendChild(a);
+    a.style.cssText="display:flex;box-sizing:border-box;width:"+w+"px;height:"+h+"px;align-items:stretch;overflow:hidden;background:#17141a;color:#fff;font:800 14px system-ui,sans-serif;text-align:center;text-decoration:none;flex-direction:"+(tall?"column":"row");
+    // As many pictures as fill the box, so no empty bands are left.
+    var count=tall?Math.max(1,Math.round((h-36)/(w*9/16))):2;
+    for(var i=0;i<count;i++){
+      var img=new Image();
+      img.src="https://pub-d61b25fecbf14204ab5585517b48e41d.r2.dev/games/"+games.splice(Math.floor(Math.random()*games.length),1)[0]+".webp"; img.alt="";
+      img.style.cssText=tall?"display:block;width:100%;flex:1;min-height:0;object-fit:cover":"display:block;height:100%;width:"+Math.round(h*16/9)+"px;object-fit:cover";
+      a.appendChild(img);
+    }
+    text.textContent="Play free games \u25B6";
+    text.style.cssText="display:flex;align-items:center;justify-content:center;padding:0 6px;"+(tall?"height:36px":"flex:1");
+    a.appendChild(text); document.body.appendChild(a);
   };
-  document.write('<script data-cfasync="false" onerror="retry()" src="https://bancadeltempoidea.org/22/'+KEYS[size]+'"><\/script>');
+  if(new URLSearchParams(location.search).get("house")) house();
+  else document.write('<script data-cfasync="false" onerror="retry()" src="https://bancadeltempoidea.org/22/'+KEYS[size]+'"><\/script>');
 }
 </script>

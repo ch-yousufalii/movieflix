@@ -1,4 +1,4 @@
-export type Source = {provider:string; url:string; newTab?:boolean};
+export type Source = {provider:string; url:string};
 export type EpisodeKey = {season:number; episode:number};
 
 export function playbackSources(id:number, tv?:EpisodeKey):Source[] {
@@ -12,7 +12,7 @@ export function playbackSources(id:number, tv?:EpisodeKey):Source[] {
     {provider:"PrimeSrc", url:"https://primesrc.me/embed/"+prime},
     {provider:"111Movies", url:"https://111movies.net/"+path},
     {provider:"VidSrc", url:"https://vidsrc.sh/embed/"+path},
-    {provider:"VidNest", url:"https://vidnest.fun/"+path, newTab:true},
+    {provider:"VidNest", url:"https://vidnest.fun/"+path},
   ];
 }
 

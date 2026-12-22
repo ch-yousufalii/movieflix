@@ -34,9 +34,8 @@ function WatchRoom({id,title,runtime,adPreview,series,episode,preferred}:Props &
   const router=useRouter();
   const dialog=useRef<HTMLDialogElement>(null);
   const entries=playbackSources(id,series && episode ? {season:series.season,episode} : undefined);
-  const embedded=entries.filter(item=>!item.newTab);
-  const [index,setIndex]=useState(()=>Math.max(0,embedded.findIndex(item=>item.provider===preferred)));
-  const current=embedded[index];
+  const [index,setIndex]=useState(()=>Math.max(0,entries.findIndex(item=>item.provider===preferred)));
+  const current=entries[index];
   const ads=ADS_ENABLED || adPreview;
   const [preroll,setPreroll]=useState(ads);
   const href=series ? `/tv/${id}?season=${series.season}#episodes` : "/movie/"+id;
@@ -77,19 +76,19 @@ function WatchRoom({id,title,runtime,adPreview,series,episode,preferred}:Props &
           </select>
         </div>}
         <div role="group" aria-label="Playback server" className="flex flex-wrap items-center gap-2">
-          {embedded.map((item,i) => <button key={item.provider} aria-pressed={index===i}
+          {entries.map((item,i) => <button key={item.provider} aria-pressed={index===i}
             className="min-h-11 cursor-pointer rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-brand"
             onClick={()=>setIndex(i)}>{item.provider}</button>)}
         </div>
         <div className="my-3 flex flex-wrap gap-2">
-          {entries.filter(item=>item.newTab || item.provider===current.provider || item.provider==="VidSrc").map(item=>
+          {entries.filter(item=>item.provider==="VidNest" || item.provider===current.provider || item.provider==="VidSrc").map(item=>
             <a key={item.provider} href={item.url} target="_blank" rel="noopener noreferrer"
               className="flex min-h-11 items-center justify-center rounded-lg border border-white/25 px-3 text-sm font-semibold hover:bg-white/10">
               Open {item.provider} ↗
             </a>)}
         </div>
         <p className="text-sm text-white/75">If a server doesn’t work, switch servers or try again in 2 minutes. Thanks for your patience.</p>
-        <p className="mt-1 text-sm text-white/75">Sandbox warning? The ↗ links open external players in a new tab. You don’t need to change browser settings.</p>
+        <p className="mt-1 text-sm text-white/75">Switch servers to watch here. PrimeSrc also offers sandboxed playback. Links marked ↗ open a new tab.</p>
         <a href={series?"/tv":"/movies"} className="mt-4 inline-block text-sm font-semibold hover:underline">Browse {series?"series":"movies"} →</a>
       </div>
       {ADS_ENABLED && <div data-ad-slot="watch-below" className="my-6"><AdFrame format="banner"/></div>}

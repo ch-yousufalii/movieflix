@@ -1,4 +1,7 @@
 import { expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ExternalMovie } from "@/_components/external-movie";
 import films from "@/_data/films.json";
 import { episodeHref, playbackSources } from "./movie-sources";
 import { adPoints, countdown, playerEvent } from "./ad-timing";
@@ -25,11 +28,25 @@ it("uses the show ID and same episode on every provider, including specials", ()
       `https://vidsrc.sh/embed/tv/1396/${season}/3`,
       `https://vidnest.fun/tv/1396/${season}/3`,
     ]);
-    expect(entries.filter(e=>e.newTab).map(e=>e.provider)).toEqual(["VidNest"]);
     expect(episodeHref(1396,season,3)).toBe(`/tv/1396?watch=1&season=${season}&episode=3`);
   }
   expect(playbackSources(1396,{season:-1,episode:1})).toEqual([]);
   expect(playbackSources(1396,{season:1,episode:0})).toEqual([]);
+});
+
+it("waits for a viewer action before loading any movie, TV or anime server", () => {
+  for (const sources of [playbackSources(1170608), playbackSources(129),
+    playbackSources(1396,{season:1,episode:1}), playbackSources(72517,{season:1,episode:1})]) {
+    for (const source of sources) {
+      const html=renderToStaticMarkup(createElement(ExternalMovie, {
+        source:{...source,title:"Test"}, runtime:90, ads:true,
+      }));
+      expect(html).not.toContain("<iframe");
+      expect(html).toContain("Play with "+source.provider);
+      expect(html).toContain("pop-ups");
+      expect(html.includes("Try with sandbox on")).toBe(source.provider==="PrimeSrc");
+    }
+  }
 });
 
 it("stops returning saved sources and signed playback links", async () => {

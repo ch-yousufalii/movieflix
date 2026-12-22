@@ -88,7 +88,7 @@ const nextConfig: NextConfig = {
       }] : []),
       { source: "/:kind(movie|tv)/:id", headers: [{
         key: "Content-Security-Policy",
-        value: pageCsp.replace("frame-src ", "frame-src https://vidrock.to https://vidsrc.sh https://primesrc.me https://111movies.net https://player.vidmario.net "),
+        value: pageCsp.replace("frame-src ", "frame-src https://vidrock.to https://vidsrc.sh https://primesrc.me https://111movies.net https://player.vidmario.net https://vidnest.fun "),
       }] },
       { source: "/ad-frame.html", missing: onAdHost, headers: [...securityHeaders.filter((h) => !["X-Frame-Options", "Content-Security-Policy"].includes(h.key)), { key: "X-Frame-Options", value: "SAMEORIGIN" }, adCsp("", "'self'")] },
       { source: "/ad-frame.html", has: onAdHost, headers: [adCsp(" allow-same-origin", "https://www.movieflix.xyz https://movieflix.xyz")] },

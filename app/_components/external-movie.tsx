@@ -5,7 +5,42 @@ import { adPoints, playerEvent } from "@/_lib/ad-timing";
 import { WatchAd } from "./watch-ad";
 import type { Source } from "@/_lib/movie-sources";
 
-export function ExternalMovie({source, runtime, ads}: {source:Source & {title:string}; runtime:number|null; ads:boolean}) {
+type PlayerProps = {source:Source & {title:string}; runtime:number|null; ads:boolean};
+
+export function ExternalMovie(props: PlayerProps) {
+  // A shared URL can select a server, but only a viewer action can load a standard embed.
+  const [mode,setMode] = useState<"standard"|"sandbox"|null>(null);
+  const [attempt,setAttempt] = useState(0);
+  const {source} = props;
+  if (!mode) return (
+    <div className="flex aspect-video min-h-52 max-h-[70vh] w-full flex-col items-center justify-center gap-3 rounded-lg bg-black px-5 text-center">
+      <button type="button" onClick={()=>setMode("standard")} aria-describedby="player-notice"
+        className="min-h-12 cursor-pointer rounded-lg bg-brand px-6 py-3 font-bold text-white hover:bg-brand-dark">
+        ▶ Play with {source.provider}
+      </button>
+      <p id="player-notice" className="max-w-md text-sm text-white/75">
+        {source.provider} plays here without the iframe sandbox and may open pop-ups or redirect you.
+        Close any ads and ignore download requests.
+      </p>
+      {source.provider==="PrimeSrc" && <button type="button" onClick={()=>setMode("sandbox")}
+        className="min-h-11 cursor-pointer px-3 text-sm font-semibold text-white/90 underline">
+        Try with sandbox on
+      </button>}
+    </div>
+  );
+  return <>
+    <PlayerFrame key={attempt} {...props} sandboxed={mode==="sandbox"}/>
+    <div className="mt-2 flex items-center justify-between gap-2 px-4 text-sm sm:px-0">
+      <span className="text-white/75">{mode==="sandbox" ? "Sandbox on" : "If a pop-up opens, close it and press Play again."}</span>
+      <button type="button" onClick={()=>setAttempt(n=>n+1)}
+        className="min-h-11 shrink-0 cursor-pointer rounded-lg border border-white/25 px-3 font-semibold hover:bg-white/10">
+        Retry player
+      </button>
+    </div>
+  </>;
+}
+
+function PlayerFrame({source, runtime, ads, sandboxed}: PlayerProps & {sandboxed:boolean}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [ad, setAd] = useState<"resume"|"banner"|null>(null);
   const controlled = source.provider === "VidSrc";
@@ -64,7 +99,7 @@ export function ExternalMovie({source, runtime, ads}: {source:Source & {title:st
   return <div className="relative">
     <iframe ref={frame} title={source.title+" on "+source.provider} src={source.url}
       className="block aspect-video max-h-[70vh] w-full rounded-lg border-0 bg-black"
-      sandbox="allow-scripts allow-same-origin" referrerPolicy="origin"
+      sandbox={sandboxed ? "allow-scripts allow-same-origin" : undefined} referrerPolicy="origin"
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
     {ad && <div className={ad==="resume" ? "absolute inset-0 flex items-center overflow-auto bg-black/90" : "mt-3"}>
       <WatchAd mode={ad} onDone={()=>{

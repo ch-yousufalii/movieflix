@@ -60,8 +60,8 @@ function WatchRoom({info,id,title,runtime,adPreview,series,episode,preferred}:Pr
       <h1>{name}</h1>
       <a href={href} className="ml-auto shrink-0 text-sm text-white/80 hover:underline">Back to details</a>
     </div>
-    {preroll ? <div className="flex min-h-full items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl bg-[#131316] p-4 text-center shadow-2xl">
+    {preroll ? <div className="fixed inset-0 flex overflow-y-auto p-4">
+      <div className="m-auto w-full max-w-md rounded-2xl bg-[#131316] p-4 text-center shadow-2xl">
         <p className="text-lg font-bold">Please wait 15 seconds</p>
         <WatchAd mode="start" onDone={()=>setPreroll(false)}/>
         <a href={href} className="inline-block py-2 text-sm text-white/65 underline">Cancel</a>
@@ -71,7 +71,7 @@ function WatchRoom({info,id,title,runtime,adPreview,series,episode,preferred}:Pr
       <>
       <ExternalMovie key={current.url} source={{...current,title:name}} runtime={runtime} ads={ads} servers={
         <div role="group" aria-label="Try different servers" className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-extrabold tracking-widest text-white/55 uppercase">Servers</span>
+          <span className="mr-1 text-xs font-extrabold tracking-widest text-white/55 uppercase">Try different servers</span>
           {entries.map((item,i) => <button key={item.provider} type="button" aria-pressed={index===i} onClick={()=>setIndex(i)}
             className="min-h-11 cursor-pointer rounded-full bg-white/10 px-4 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-black">
             Server {i+1}</button>)}

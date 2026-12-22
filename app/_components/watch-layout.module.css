@@ -4,14 +4,16 @@
   justify-content: center;
   padding: 24px;
 }
-.stage, .below {min-width: 0}
+.stage, .below, .main {min-width: 0}
 .side {display: none}
 .aside {margin-top: 16px; min-width: 0}
 @media (min-width: 1024px) {
   .layout[data-aside=true] {grid-template-columns: minmax(0, 1420px)}
-  .layout[data-aside=true] .stage {display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 16px; align-items: start}
-  .layout[data-aside=true] .stage > :not(.aside) {grid-column: 1}
-  .layout[data-aside=true] .aside {grid-column: 2; grid-row: 1 / span 4; margin-top: 0}
+  .layout[data-aside=true] .stage {display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 16px}
+  /* The episode panel is exactly as tall as the player column, so neither side leaves a hole. */
+  .aside {position: relative; margin-top: 0}
+  .aside > * {position: absolute; inset: 0}
+  .aside > * > ol {flex: 1; max-height: none}
 }
 @media (min-width: 1280px) and (min-height: 480px) {
   .layout[data-preview=true] {

@@ -45,7 +45,8 @@ export function ExternalMovie(props: PlayerProps) {
         ↻ Retry player
       </button>
     </div>
-    {mode && <p className="mt-2 px-1 text-xs text-white/55">{mode==="sandbox" ? "Sandbox on." : "If a pop-up opens, close it and press play again. If it does not play, try another server."}</p>}
+    <p className="mt-2 px-1 text-sm text-white/65">If any server is not working, please try a different server. If it still does not work, wait 1 to 2 minutes, reload the site and try again.</p>
+    {mode && <p className="mt-1 px-1 text-xs text-white/55">{mode==="sandbox" ? "Sandbox on." : "If a pop-up opens, close it and press play again."}</p>}
   </>;
 }
 

@@ -26,7 +26,7 @@ export function WatchLayout({preview,player,aside,children}: {
   return (
     <div className={styles.layout} data-preview={sides} data-aside={!!aside}>
       {sides && <SidePreview side="left" />}
-      <div className={styles.stage}>{player}{aside && <div className={styles.aside}>{aside}</div>}</div>
+      <div className={styles.stage}><div className={styles.main}>{player}</div>{aside && <div className={styles.aside}>{aside}</div>}</div>
       {sides && <SidePreview side="right" />}
       {children && <div className={styles.below}>{children}</div>}
     </div>

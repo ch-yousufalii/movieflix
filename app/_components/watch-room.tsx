@@ -78,7 +78,11 @@ function WatchRoom({id,title,runtime,adPreview,series,episode,preferred}:Props &
         <div role="group" aria-label="Playback server" className="flex flex-wrap items-center gap-2">
           {entries.map((item,i) => <button key={item.provider} aria-pressed={index===i}
             className="min-h-11 cursor-pointer rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-brand"
-            onClick={()=>setIndex(i)}>{item.provider}</button>)}
+            onClick={()=>{
+              setIndex(i);
+              // The server list can be a full screen below the new Play button.
+              dialog.current?.scrollTo(0,0);
+            }}>{item.provider}</button>)}
         </div>
         <div className="my-3 flex flex-wrap gap-2">
           {entries.filter(item=>item.provider==="VidNest" || item.provider===current.provider || item.provider==="VidSrc").map(item=>

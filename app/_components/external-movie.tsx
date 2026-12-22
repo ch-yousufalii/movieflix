@@ -116,7 +116,7 @@ function PlayerFrame({source, runtime, ads, sandboxed}: PlayerProps & {sandboxed
       className="block aspect-video max-h-[70vh] w-full rounded-lg border-0 bg-black"
       sandbox={sandboxed ? "allow-scripts allow-same-origin" : undefined} referrerPolicy="origin"
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-    {ad && <div className={ad==="resume" ? "absolute inset-0 flex items-center overflow-auto bg-black/90" : "absolute inset-x-0 bottom-0 mx-auto max-w-lg p-2"}>
+    {ad && <div className={ad==="resume" ? "absolute inset-0 flex items-center overflow-auto bg-black/90" : "absolute inset-x-0 top-0 mx-auto max-w-lg p-2"}>
       <WatchAd mode={ad} onDone={()=>{
         setAd(null);
         if (ad==="resume") command("play");

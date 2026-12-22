@@ -367,7 +367,7 @@ export function Streams({api,site,active,embed=false,films=[]}: {api:string;site
         </select>
         <button className={styles.primary} disabled={!!loading || !query.trim()}>{loading === "Searching…" ? loading : "Search"}</button>
       </form>
-      <p>{embed ? "Select a movie or episode to link a YouTube, Google Drive or Vimeo video." : "Upload up to 3 videos at once. Extra uploads start automatically as slots open. Keep this tab open until all transfers finish."}</p>
+      <p>{embed ? "Select a movie or episode to link a YouTube, Google Drive, Vimeo or Internet Archive video." : "Upload up to 3 videos at once. Extra uploads start automatically as slots open. Keep this tab open until all transfers finish."}</p>
       {!embed && uploadedTitles.size > 0 && <div className={styles.uploadedTitles}>
         <span>Uploaded</span>
         <ul aria-label="Uploaded titles">

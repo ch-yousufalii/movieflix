@@ -10,7 +10,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://image.tmdb.org https://i.ytimg.com",
   `connect-src 'self'${dev ? " ws:" : ""}`,
-  "frame-src https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com",
+  "frame-src https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://archive.org",
   "font-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

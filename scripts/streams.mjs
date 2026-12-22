@@ -198,7 +198,7 @@ export async function startStreams() {
           if (input.length>2048) fail(400,"Link is too long.");
         }
         const source = parseEmbed(input);
-        if (!source) fail(400,"Enter a valid YouTube, Google Drive or Vimeo video link.");
+        if (!source) fail(400,"Enter a valid YouTube, Google Drive, Vimeo or Internet Archive video link.");
         const info = movie ? titleInfo(await titleDetails("movie",movie[1]),"movie") : await episodeInfo(tv[1],tv[2],tv[3]);
         return send(200,saveEmbed(path,info,source));
       }

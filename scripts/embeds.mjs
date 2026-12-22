@@ -22,6 +22,11 @@ export function parseEmbed(input) {
     const hash = match[2] || url.searchParams.get("h");
     return {provider:"Vimeo",url:"https://player.vimeo.com/video/"+match[1]+(hash?"?h="+encodeURIComponent(hash):"")};
   }
+  if (["archive.org","www.archive.org"].includes(url.hostname)) {
+    const id = url.pathname.match(/^\/(?:details|embed)\/([A-Za-z0-9][\w.-]{0,149})(?:\/|$)/)?.[1];
+    if (!id) return null;
+    return {provider:"Internet Archive",url:"https://archive.org/embed/"+id};
+  }
   return null;
 }
 

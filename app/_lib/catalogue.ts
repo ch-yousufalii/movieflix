@@ -119,6 +119,14 @@ export async function byService(kind: Kind, provider: number, page: number) {
   });
 }
 
+/** A page of well-rated titles for the random picker. Callers pass only fixed, allow-listed parameters. */
+export async function spinPool(kind: Kind, params: Record<string, string>) {
+  "use cache";
+  cacheTag("tmdb");
+  cacheLife("hours");
+  return list(`/discover/${kind}`, kind, { sort_by: "popularity.desc", include_adult: "false", "vote_count.gte": "100", ...params });
+}
+
 /** This year's released films, most popular first. */
 export async function latestReleases(): Promise<MediaCard[]> {
   "use cache";

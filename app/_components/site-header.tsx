@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SITE_NAME } from "@/_lib/site";
+import { NavSearch } from "./nav-search";
+import { SpinPicker } from "./spin-picker";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -36,8 +38,8 @@ export function SiteHeader() {
   }, [place]);
   return (
     <header className="sticky top-2 z-40 mx-2 mt-2 rounded-2xl border border-white/15 bg-neutral-900/70 text-white shadow-2xl backdrop-blur-xl sm:mx-6">
-      <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1600px] items-center gap-6 px-5 sm:px-10">
-        <Link href="/" className="shrink-0 font-[family-name:var(--font-display)] text-2xl font-black tracking-[0.12em] text-brand uppercase">{SITE_NAME}</Link>
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-3 sm:gap-6 sm:px-10">
+        <Link href="/" className="min-w-0 truncate font-[family-name:var(--font-display)] text-xl sm:text-2xl font-black tracking-[0.12em] text-brand uppercase">{SITE_NAME}</Link>
         <ul ref={list} onMouseLeave={() => setOver(null)} className="relative mx-auto hidden rounded-xl bg-white/5 p-1 text-sm font-semibold whitespace-nowrap lg:flex lg:gap-1">
           {pill && <li aria-hidden className="absolute top-1 bottom-1 left-0 rounded-lg bg-white transition-all duration-300 ease-out motion-reduce:transition-none" style={{ width: pill.width, transform: `translateX(${pill.x}px)` }} />}
           {NAV.map((n) => (
@@ -48,15 +50,11 @@ export function SiteHeader() {
             </li>
           ))}
         </ul>
-        <form action="/search" role="search" className="ml-auto hidden md:block lg:ml-0">
-          <label className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 focus-within:border-brand">
-            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 text-white/70" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input name="q" type="search" placeholder="Search movies, shows, people" aria-label="Search" className="w-52 bg-transparent text-sm outline-none placeholder:text-white/50 xl:w-64" />
-          </label>
-        </form>
-        <Link href="/search" aria-label="Search" className="ml-auto text-white md:hidden">
-          <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        </Link>
+        {/* On phones the open search box takes the logo's room. */}
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <NavSearch />
+          <SpinPicker />
+        </div>
         <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="text-white lg:hidden">
           <svg aria-hidden viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2"><path d={open ? "M6 6l12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} /></svg>
         </button>

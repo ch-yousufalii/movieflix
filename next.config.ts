@@ -69,6 +69,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     const localStreams = process.env.LOCAL_ADMIN_ENABLED === "true" && !process.env.VERCEL;
+    const pageCsp = localStreams ? siteCsp.replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:3011").replace("media-src 'self'", "media-src 'self' http://127.0.0.1:3011") : siteCsp;
     return [
       { source: "/((?!sw\\.js$|ad-frame\\.html$).*)", headers: securityHeaders },
       {
@@ -83,8 +84,12 @@ const nextConfig: NextConfig = {
       { source: "/((?!sw\\.js$|ad-frame\\.html$).*)", headers: [{ key: "Content-Security-Policy", value: siteCsp }] },
       ...(localStreams ? [{
         source: "/((?!sw\\.js$).*)",
-        headers: [{ key: "Content-Security-Policy", value: siteCsp.replace("connect-src 'self'", "connect-src 'self' http://127.0.0.1:3011").replace("media-src 'self'", "media-src 'self' http://127.0.0.1:3011") }],
+        headers: [{ key: "Content-Security-Policy", value: pageCsp }],
       }] : []),
+      { source: "/movie/:id", headers: [{
+        key: "Content-Security-Policy",
+        value: pageCsp.replace("frame-src ", "frame-src https://vidrock.to https://vidsrc.sh "),
+      }] },
       { source: "/ad-frame.html", missing: onAdHost, headers: [...securityHeaders.filter((h) => !["X-Frame-Options", "Content-Security-Policy"].includes(h.key)), { key: "X-Frame-Options", value: "SAMEORIGIN" }, adCsp("", "'self'")] },
       { source: "/ad-frame.html", has: onAdHost, headers: [adCsp(" allow-same-origin", "https://www.movieflix.xyz https://movieflix.xyz")] },
     ];

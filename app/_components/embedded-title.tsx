@@ -1,11 +1,12 @@
 "use client";
 
+import { trialSources } from "@/_lib/player-trial";
 import { WatchRoom, type Guide } from "./watch-room";
 import { useEffect, useState } from "react";
 
 export type Embed = {
   path:string; id:number; kind:"movie"|"tv"; title:string; provider:string; url:string;
-  tracks?:string[]; trackUrls?:Record<string,string>; episodeId?:number; seasonNumber?:number; episodeNumber?:number;
+  trial?:boolean; tracks?:string[]; trackUrls?:Record<string,string>; episodeId?:number; seasonNumber?:number; episodeNumber?:number;
 };
 
 export function EmbeddedTitle({id,kind,children,poster,localStreams,guide,adPreview}:{adPreview:boolean;guide:Guide;localStreams:boolean;poster?:string|null;id:number;kind:"movie"|"tv";children:React.ReactNode}) {
@@ -31,11 +32,13 @@ export function EmbeddedTitle({id,kind,children,poster,localStreams,guide,adPrev
       for (const item of [...links,...videos]) {
         if (item.kind===kind && item.id===id) titles.set(item.path,item);
       }
+      // Keep the upload or saved link as the first choice, with trial servers after it.
+      for (const source of trialSources(kind,id,guide.title)) titles.set(source.path,source);
       setWatch(new URLSearchParams(location.search).get("watch")==="1");
       setEntries([...titles.values()].sort((a,b)=>(a.seasonNumber ?? 0)-(b.seasonNumber ?? 0) || (a.episodeNumber ?? 0)-(b.episodeNumber ?? 0)));
     });
     return ()=>controller.abort();
-  },[kind,id,localStreams]);
+  },[kind,id,localStreams,guide.title]);
 
   if (watch) return <WatchRoom adPreview={adPreview} guide={guide} entries={entries} local={localStreams && ["127.0.0.1","localhost"].includes(location.hostname)} href={href} poster={poster}/>;
   if (!entries.length) return children;

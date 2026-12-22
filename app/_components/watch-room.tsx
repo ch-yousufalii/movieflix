@@ -70,8 +70,22 @@ export function WatchRoom({guide,entries,poster,local,href,adPreview}:{adPreview
         <span>Episodes</span>
       </button>}
     </div>
-    <WatchLayout preview={adPreview} player={current ? <MoviePlayer watch adPreview={adPreview} embedded={!current.tracks} tracks={current.tracks} trackUrls={current.trackUrls} src={current.url} title={current.title} poster={tmdbImage(still,"w1280") ?? poster}/> :
+    <WatchLayout preview={adPreview} player={current?.trial ?
+      <iframe key={current.url} title={current.title+" on "+current.provider} src={current.url}
+        className="aspect-video max-h-[70vh] w-full rounded-lg border-0 bg-black"
+        sandbox="allow-scripts allow-same-origin" referrerPolicy="origin"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen /> :
+      current ? <MoviePlayer watch adPreview={adPreview} embedded={!current.tracks} tracks={current.tracks} trackUrls={current.trackUrls} src={current.url} title={current.title} poster={tmdbImage(still,"w1280") ?? poster}/> :
         <p>This video is unavailable. <a href={href}>Return to title</a></p>}>
+      {!series && entries.some(item => item.trial) && <div className="mt-4 px-4 sm:px-0">
+        <div role="group" aria-label="Playback server" className="flex flex-wrap items-center gap-2">
+          {entries.map(item => <button key={item.path} aria-pressed={item.path===current?.path}
+            className="cursor-pointer rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-brand"
+            onClick={()=>setCurrent(item)}>{item.provider}</button>)}
+          <a href="/player-test" className="ml-auto text-sm font-semibold hover:underline">All test movies →</a>
+        </div>
+        <p className="mt-3 text-sm text-white/65">If a movie is unavailable, try the other server. Switching restarts playback.</p>
+      </div>}
       {series && <section ref={guideRef} className={styles.guide} aria-label="Episode list">
         <div className={styles.picker}>
           <div><h2>Episodes</h2><span>{available.length} of {ordered.length} available</span></div>

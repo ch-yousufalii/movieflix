@@ -51,7 +51,7 @@ async function handle(request: Request, { params }: { params: Promise<{ path: st
     if (path.startsWith("/embeds/") && (method === "PUT" || method === "DELETE")) {
       const at = path.slice("/embeds".length);
       if (method === "DELETE") return send(await saveLink(admin.store(), at));
-      const source = parseEmbed((await request.text()).slice(0, 2049)) ?? admin.fail(400, "Enter a valid YouTube, Google Drive, Vimeo or Internet Archive video link.");
+      const source = parseEmbed((await request.text()).slice(0, 2049)) ?? admin.fail(400, "Enter a YouTube, Google Drive, Vimeo, Internet Archive or movieboxhd.net/play/ link.");
       const info = await admin.target(at);
       return send(await saveLink(admin.store(), at, { ...info, path: at, ...source }));
     }

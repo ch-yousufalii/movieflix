@@ -22,11 +22,10 @@ export function Stars({ rating, className = "", light = false }: { rating: numbe
   if (!rating) return null;
   const five = Math.round(rating) / 2;
   const empty = light ? "rgb(0 0 0 / 0.15)" : "rgb(255 255 255 / 0.25)";
+  // One text node with a two-colour gradient: thousands fewer DOM nodes than SVG stars on a long page.
   return (
-    <span className={`inline-flex items-center gap-0.5 text-amber-400 ${className}`} aria-label={`Rated ${rating.toFixed(1)} out of 10`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <svg key={i} aria-hidden viewBox="0 0 20 20" className="h-3.5 w-3.5"><defs><linearGradient id={`h${i}`}><stop offset="50%" stopColor="currentColor" /><stop offset="50%" stopColor={empty} /></linearGradient></defs><path fill={five >= i ? "currentColor" : five >= i - 0.5 ? `url(#h${i})` : empty} d="m10 1.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z" /></svg>
-      ))}
+    <span className={`inline-flex items-center gap-0.5 ${className}`} aria-label={`Rated ${rating.toFixed(1)} out of 10`}>
+      <i aria-hidden className="bg-clip-text text-sm leading-none text-transparent not-italic" style={{ backgroundImage: `linear-gradient(90deg,#fbbf24 ${five * 20}%,${empty} 0)` }}>★★★★★</i>
       <span className="ml-1 text-[11px] font-semibold text-white/60">{rating.toFixed(1)}</span>
     </span>
   );
@@ -85,7 +84,7 @@ function Top10Card({ m, rank, streamable }: { m: MediaCard; rank: number; stream
 export function MediaRow({ row, streamable }: { row: Row; streamable: WatchLinks }) {
   const s = (m: MediaCard) => !!streamable[`${m.kind}:${m.id}`];
   return (
-    <section aria-label={row.heading} className="space-y-1">
+    <section aria-label={row.heading} className="mf-row space-y-1">
       <div className="flex items-baseline gap-4">
         <AccentHeading text={row.heading} className="text-lg sm:text-xl" />
         {row.href && <Link href={row.href} className="text-xs font-bold tracking-wider text-brand uppercase hover:text-white">See all ›</Link>}

@@ -163,3 +163,10 @@ video::cue {
 @media (prefers-reduced-motion: reduce) {
   .hero-card { transition: none }
 }
+
+/* Weak devices: skip layout and paint for rows that are off screen. */
+.mf-row { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  .mf-card, .hero-card { transition: none }
+  * { backdrop-filter: none !important }
+}

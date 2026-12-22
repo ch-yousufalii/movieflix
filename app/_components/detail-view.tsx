@@ -91,7 +91,7 @@ export function DetailView({
                   ))}
                 </p>
               )}
-              <Stars rating={d.rating} light className="[&>span]:text-neutral-500 [&_svg]:h-4 [&_svg]:w-4" />
+              <Stars rating={d.rating} light className="[&>span]:text-neutral-500" />
             </div>
             {facts.length > 0 && (
               <dl className="flex flex-wrap gap-x-6 gap-y-3">

@@ -38,6 +38,7 @@ export function MoviePlayer(props:Props) {
 }
 
 function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=false,watch=false}:Props) {
+  const movieBox=embedded && src.startsWith("https://movieboxhd.net/");
   const youtube=embedded ? parseYouTubeId(src) : null;
   const box=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null);
@@ -297,7 +298,8 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
         onError={()=>quality.source===src?setError(true):quality.restore()}>
         {tracks.map(code=><track key={code} kind="subtitles" srcLang={code} label={language.of(code)} src={trackUrls?.[code] ?? src+"/"+code+".vtt"} />)}
       </video> : !started ? <div className={styles.art} style={art?{backgroundImage:'url("'+art+'")'}:undefined}/> :
-        provider ? <iframe title={title} src={youtube ? src+"&autoplay=1&start="+Math.floor(position) : src} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> :
+        provider ? <iframe title={title}
+          sandbox={movieBox ? "allow-scripts allow-same-origin" : undefined} src={youtube ? src+"&autoplay=1&start="+Math.floor(position) : src} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> :
         <div ref={frame} className={styles.frame}/>}
       {pausePreview && !error && <div className={styles.preroll} data-ad-slot="watch-paused">
         <strong>Ad preview</strong>
@@ -319,7 +321,9 @@ function Player({src,title,poster,tracks=[],trackUrls,embedded=false,adPreview=f
       {error && <div className={styles.failure}>Unable to play this video. Try an MP4 with H.264 video and AAC audio.</div>}
     </div>
     {started && !showingAd && !error && <div className={styles.controls}>
-      {provider ? <div className={styles.buttons}><b>MovieFlix</b><span className={styles.name}>{title}</span></div> :
+      {provider ? <div className={styles.buttons}><b>MovieFlix</b><span className={styles.name}>{title}</span>
+        {movieBox && <a className={styles.external} href={src} target="_blank" rel="noopener noreferrer">Open MovieBoxHD ↗</a>}
+      </div> :
       !ready ? <span role="status">Loading video…</span> : <>
         <input className={styles.timeline} type="range" aria-label="Seek" min={0} max={duration||1} step="0.1" value={position} disabled={!duration}
           aria-valuetext={clock(position)+" of "+clock(duration)} onChange={e=>seek(+e.target.value)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { movieBoxPage, readListings, type Listing } from "@/_lib/moviebox";
 import { MoviePlayer } from "@/_components/movie-player";
 import { useEffect, useRef, useState } from "react";
 import { youtubeWatchUrl } from "@/_lib/youtube";
@@ -162,6 +163,19 @@ export function Streams({api,site,active,embed=false,films=[]}: {api:string;site
     return film?.youtubeId ? youtubeWatchUrl(film.youtubeId) : "";
   }
   const [target,setTarget] = useState<Target>();
+  const [listings,setListings] = useState<Listing[]>([]);
+  const [candidate,setCandidate] = useState<Listing>();
+  async function importListings(file:File) {
+    setError("");
+    setListings([]);
+    setCandidate(undefined);
+    try {
+      if (file.size > 5 * 1024 * 1024) return setError("Choose a JSON file under 5 MB.");
+      const rows = readListings(JSON.parse(await file.text()));
+      if (!rows.length) return setError("No named MovieBoxHD watch pages found in this file.");
+      setListings(rows);
+    } catch { setError("Choose a valid JSON file from moviebox-links.py."); }
+  }
   const [url,setUrl] = useState("");
   const [removing,setRemoving] = useState("");
   const [query,setQuery] = useState("");
@@ -235,6 +249,7 @@ export function Streams({api,site,active,embed=false,films=[]}: {api:string;site
       const data = await response.json();
       if (!response.ok) return setError(data.error);
       setLinks(data);
+      setCandidate(undefined);
       setPreview(remove ? "" : selection.path);
       setNotice(selection.title + (online ? (remove ? " · Link removed." : " · Saved. Live on the site within 5 minutes.") : remove ? " · Link removed locally." : " · Saved locally. Deploy the catalogue to publish."));
       setTarget(undefined);
@@ -367,7 +382,33 @@ export function Streams({api,site,active,embed=false,films=[]}: {api:string;site
         </select>
         <button className={styles.primary} disabled={!!loading || !query.trim()}>{loading === "Searching…" ? loading : "Search"}</button>
       </form>
-      <p>{embed ? "Select a movie or episode to link a YouTube, Google Drive, Vimeo or Internet Archive video." : "Upload up to 3 videos at once. Extra uploads start automatically as slots open. Keep this tab open until all transfers finish."}</p>
+      <p>{embed ? "Select a movie or episode, then paste a YouTube, Google Drive, Vimeo, Internet Archive or MovieBoxHD /play/ link." : "Upload up to 3 videos at once. Extra uploads start automatically as slots open. Keep this tab open until all transfers finish."}</p>
+      {embed && <details className={styles.queue}>
+        <summary>Import MovieBoxHD listings{listings.length ? " ("+listings.length+")" : ""}</summary>
+        <p>Choose the JSON file from moviebox-links.py. Listings stay in this tab until you save a link.</p>
+        <div>
+          <input type="file" aria-label="MovieBoxHD listings" accept=".json,application/json" onChange={event=>{
+            const file=event.target.files?.[0];
+            if (file) void importListings(file);
+            event.target.value="";
+          }}/>
+          {!!listings.length && <form onSubmit={event=>{
+            event.preventDefault();
+            if (!candidate) return;
+            const title=candidate.title.replace(/\s*\[[^\]]+\]$/, "").trim();
+            setQuery(title);
+            setFilter("movie");
+            void search(title,1,"movie");
+          }}>
+            <select aria-label="Imported movie" className={styles.listing} value={candidate?.url ?? ""} disabled={!!loading}
+              onChange={event=>setCandidate(listings.find(row=>row.url===event.target.value))}>
+              <option value="">Choose a movie…</option>
+              {listings.map(row=><option key={row.url} value={row.url}>{row.title} {row.meta}</option>)}
+            </select>
+            <button disabled={!candidate || !!loading} className={styles.outline}>Find TMDB match</button>
+          </form>}
+        </div>
+      </details>}
       {!embed && uploadedTitles.size > 0 && <div className={styles.uploadedTitles}>
         <span>Uploaded</span>
         <ul aria-label="Uploaded titles">
@@ -385,6 +426,12 @@ export function Streams({api,site,active,embed=false,films=[]}: {api:string;site
       </details>}
       {embed && target && <div className={styles.linkEditor}>
         <h3>{target.title}</h3>
+        {candidate && target.path.startsWith("/movies/") && <div className={styles.savedLink}>
+          <a href={candidate.url} target="_blank" rel="noopener noreferrer">{candidate.title} {candidate.meta} ↗</a>
+          <button className={styles.outline} disabled={!!loading || url===candidate.url} onClick={()=>setUrl(candidate.url)}>
+            {url===candidate.url ? "Listing selected" : "Use this listing"}
+          </button>
+        </div>}
         <form onSubmit={e=>{e.preventDefault();void changeLink(target);}}>
           <input aria-label="Video link" type="text" placeholder="Paste a video link" maxLength={2048} value={url} onChange={e=>setUrl(e.target.value)} required />
           <button className={styles.primary} disabled={!!loading || !url.trim()}>Save link</button>
@@ -481,9 +528,12 @@ export function Streams({api,site,active,embed=false,films=[]}: {api:string;site
     {embed && <section>
       <div className={styles.row}><h2>Saved links</h2><small>{links.length} videos</small></div>
       {!links.length && <p>New links will appear here. Existing YouTube catalogue entries stay available separately.</p>}
-      {links.map(link=><div key={link.path}>
+      {links.map(link=>{
+        const page = link.kind==="movie" && link.provider==="MovieBoxHD" && movieBoxPage(link.url);
+        return <div key={link.path}>
         <div className={styles.savedLink}>
           <div><h3>{link.title}</h3><small>{link.provider} · TMDB {link.id}</small></div>
+          {page && <a className={styles.outline} href={site+page.alias} target="_blank" rel="noopener">Play link ↗</a>}
           <a className={styles.outline} href={`${site}/${link.kind}/${link.id}`} target="_blank" rel="noopener">View title ↗</a>
           <button className={styles.outline} onClick={()=>setPreview(preview===link.path ? "" : link.path)}>{preview===link.path?"Close":"Preview"}</button>
           <button disabled={!!loading} className={styles.outline} onClick={()=>pick(link)}>Edit</button>
@@ -493,7 +543,7 @@ export function Streams({api,site,active,embed=false,films=[]}: {api:string;site
           </> : <button disabled={!!loading} className={styles.outline} onClick={()=>setRemoving(link.path)}>Remove</button>}
         </div>
         {preview===link.path && <MoviePlayer embedded src={link.url} title={link.title} />}
-      </div>)}
+      </div>;})}
     </section>}
   </div>;
 }

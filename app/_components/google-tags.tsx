@@ -18,8 +18,8 @@ export function GoogleTags() {
   return (
     <>
       <Script id="google-tags-init" strategy="afterInteractive">{init}</Script>
-      {GTM_ID && <Script src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`} strategy="afterInteractive" />}
-      {configs[0] && <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(configs[0])}`} strategy="afterInteractive" />}
+      {GTM_ID && <Script src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`} strategy="lazyOnload" />}
+      {configs[0] && <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(configs[0])}`} strategy="lazyOnload" />}
     </>
   );
 }

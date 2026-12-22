@@ -22,6 +22,7 @@
 .player[data-embed=false] .controls {position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#000c);padding-top:20px}
 .player[data-idle=true] :is(.identity,.controls,.shade) {opacity:0;pointer-events:none}
 .player[data-idle=true] video {cursor:none}
+.external {margin-left:auto;white-space:nowrap;font-size:clamp(11px,2cqw,14px);text-decoration:underline}
 .buttons {display:flex;gap:clamp(2px,.6cqw,10px);align-items:center;min-height:36px}
 .player .buttons button,.player .buttons select,.player .buttons label {display:grid;place-items:center;width:40px;height:40px;border-radius:8px;font-size:13px;font-weight:650;color:white}
 .player .buttons button:hover,.buttons label:hover,.buttons select:hover {color:white!important;background:#fff2}

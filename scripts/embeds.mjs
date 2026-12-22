@@ -1,3 +1,4 @@
+import { movieBoxPage } from "../app/_lib/moviebox.ts";
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { parseYouTubeId, youtubeEmbedUrl } from "../app/_lib/youtube.ts";
 
@@ -9,6 +10,10 @@ export function parseEmbed(input) {
   let url;
   try { url = new URL(input.trim()); } catch { return null; }
   if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+  if (url.hostname === "movieboxhd.net") {
+    const page = movieBoxPage(input);
+    return page ? {provider:"MovieBoxHD", url:page.url} : null;
+  }
   if (url.hostname === "drive.google.com") {
     const id = url.pathname.match(/^\/file\/d\/([\w-]{10,150})(?:\/|$)/)?.[1] ??
       (url.pathname === "/open" ? url.searchParams.get("id") : null);

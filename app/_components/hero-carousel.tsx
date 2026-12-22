@@ -35,7 +35,7 @@ export function HeroCarousel({ heading, slides }: { heading: React.ReactNode; sl
         className="hero-card relative col-start-1 row-start-1 flex min-w-0 flex-col justify-end overflow-hidden rounded-2xl bg-neutral-900"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {s.image && <img src={s.image} alt="" fetchPriority={center ? "high" : "low"} className="absolute inset-0 h-full w-full object-cover" />}
+        {s.image && (center || adjacent) && <img src={s.image} srcSet={`${s.image.replace("/w1280/", "/w780/")} 780w, ${s.image} 1280w`} sizes="(min-width: 768px) 52vw, 100vw" alt="" decoding="async" fetchPriority={center ? "high" : "low"} className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/5" />
         {center && (
           <div className="relative space-y-2 p-4 sm:p-6">

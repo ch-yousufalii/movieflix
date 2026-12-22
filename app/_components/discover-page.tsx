@@ -30,34 +30,40 @@ export async function DiscoverPage({ base, kind, sp, anime = false, title }: { b
 
   return (
     <main className="mx-auto max-w-[1600px] space-y-6 px-6 py-8 sm:px-12">
-      <h1 className="mf-heading text-2xl sm:text-3xl">{genreName ? `${genreName} ${title.toLowerCase()}` : title}</h1>
-      <form action={base} className="flex flex-wrap items-end gap-3">
-        {anime && <input type="hidden" name="type" value={kind} />}
-        <label className="flex flex-col gap-1 text-xs text-white/60">
-          Genre
-          <select name="genre" defaultValue={f.genre ?? ""} className={`${field} mf-select`}>
-            <option value="">All</option>
-            {g.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-white/60">
-          Year
-          <input name="year" type="number" min={1900} max={2100} defaultValue={f.year ?? ""} placeholder="Any" className={`${field} w-24`} />
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-white/60">
-          Sort
-          <select name="sort" defaultValue={f.sort} className={`${field} mf-select`}>
-            {Object.entries(sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-        </label>
-        <button className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold hover:bg-red-500">Apply</button>
-        {anime && (
-          <p className="ml-auto flex gap-2 text-sm">
-            <Link href="/anime" className={`rounded-full px-3 py-1 ${kind === "tv" ? "bg-white text-black" : "bg-white/10"}`}>Series</Link>
-            <Link href="/anime?type=movie" className={`rounded-full px-3 py-1 ${kind === "movie" ? "bg-white text-black" : "bg-white/10"}`}>Films</Link>
-          </p>
-        )}
-      </form>
+      {/* The ad takes the free space beside the filters and wraps below them on narrow screens. */}
+      <div className="flex flex-wrap items-end gap-6">
+        <div className="space-y-6">
+          <h1 className="mf-heading text-2xl sm:text-3xl">{genreName ? `${genreName} ${title.toLowerCase()}` : title}</h1>
+          <form action={base} className="flex flex-wrap items-end gap-3">
+            {anime && <input type="hidden" name="type" value={kind} />}
+            <label className="flex flex-col gap-1 text-xs text-white/60">
+              Genre
+              <select name="genre" defaultValue={f.genre ?? ""} className={`${field} mf-select`}>
+                <option value="">All</option>
+                {g.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-white/60">
+              Year
+              <input name="year" type="number" min={1900} max={2100} defaultValue={f.year ?? ""} placeholder="Any" className={`${field} w-24`} />
+            </label>
+            <label className="flex flex-col gap-1 text-xs text-white/60">
+              Sort
+              <select name="sort" defaultValue={f.sort} className={`${field} mf-select`}>
+                {Object.entries(sorts).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            <button className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold hover:bg-red-500">Apply</button>
+            {anime && (
+              <p className="ml-auto flex gap-2 text-sm">
+                <Link href="/anime" className={`rounded-full px-3 py-1 ${kind === "tv" ? "bg-white text-black" : "bg-white/10"}`}>Series</Link>
+                <Link href="/anime?type=movie" className={`rounded-full px-3 py-1 ${kind === "movie" ? "bg-white text-black" : "bg-white/10"}`}>Films</Link>
+              </p>
+            )}
+          </form>
+        </div>
+        <AdSlot id="browse-top" className="flex-[1_1_320px]" />
+      </div>
       {!list.items.length ? <p className="py-16 text-center text-white/60">Nothing matches these filters.</p> :
         (previewAds || ADS_ENABLED) && list.items.length >= 18 ? (
           <>

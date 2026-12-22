@@ -17,7 +17,10 @@ export default async function NewPage() {
   const rows = await homeRows();
   return (
     <main className="mx-auto max-w-[1600px] space-y-8 px-6 py-8 sm:px-12">
-      <h1 className="mf-heading text-2xl sm:text-3xl">New &amp; <b>Popular</b></h1>
+      <div className="flex flex-wrap items-center gap-6">
+        <h1 className="mf-heading text-2xl sm:text-3xl">New &amp; <b>Popular</b></h1>
+        <AdSlot id="new-top" className="flex-[1_1_320px]" />
+      </div>
       {KEYS.map((k) => rows.find((r) => r.key === k)).filter((r) => !!r).map((r, i, visible) => (
         <Fragment key={r.key}>
           <MediaRow row={r} streamable={watchLinks} />

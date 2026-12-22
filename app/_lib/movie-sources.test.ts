@@ -7,7 +7,7 @@ import { GET } from "@/api/videos/[kind]/[id]/route";
 it("resolves both servers for the old catalogue, new releases and IDs outside the trial", () => {
   for (const id of [...films.map(f=>f.tmdbId), 42, 940009, 10000001]) {
     expect(movieSources("movie",id,"Example").map(source=>source.url)).toEqual([
-      "https://vidsrc.sh/embed/movie/"+id, "https://vidrock.to/movie/"+id,
+      "https://vidrock.to/movie/"+id, "https://vidsrc.sh/embed/movie/"+id,
     ]);
   }
   expect(movieSources("tv",42,"Series")).toEqual([]);

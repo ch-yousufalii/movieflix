@@ -50,11 +50,16 @@ function WatchRoom({id,title,runtime,adPreview}:Props) {
       <div className="mt-4 px-4 sm:px-0">
         <div role="group" aria-label="Playback server" className="flex flex-wrap items-center gap-2">
           {entries.map((item,i) => <button key={item.provider} aria-pressed={index===i}
-            className="cursor-pointer rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-brand"
+            className="min-h-11 cursor-pointer rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20 aria-pressed:bg-brand"
             onClick={()=>setIndex(i)}>{item.provider}</button>)}
-          <a href="/movies" className="ml-auto text-sm font-semibold hover:underline">Browse movies →</a>
+          <a href={current.url} target="_blank" rel="noopener noreferrer"
+            className="flex min-h-11 w-full items-center justify-center rounded-lg border border-white/25 px-3 text-sm font-semibold hover:bg-white/10 sm:ml-auto sm:w-auto">
+            Open {current.provider} in a new tab ↗
+          </a>
         </div>
-        <p className="mt-3 text-sm text-white/75">If a server doesn’t work, switch to the other server or try again in 2 minutes. Thanks for your patience.</p>
+        <p className="mt-3 text-sm text-white/75">If you see a sandbox warning, switch servers or open {current.provider} in a new tab. You don’t need to change your browser settings.</p>
+        <p className="mt-1 text-sm text-white/75">If neither server works, try again in 2 minutes. Thanks for your patience.</p>
+        <a href="/movies" className="mt-4 inline-block text-sm font-semibold hover:underline">Browse movies →</a>
       </div>
       {ADS_ENABLED && <div data-ad-slot="watch-below" className="my-6"><AdFrame format="banner"/></div>}
     </WatchLayout>}

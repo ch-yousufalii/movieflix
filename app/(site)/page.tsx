@@ -14,14 +14,14 @@ export const metadata: Metadata = {
   twitter: { title: `${SITE_NAME} · ${SEO.tagline}`, description: SEO.description },
 };
 
-const toSlide = (m: MediaCard, watchHref: string | null): Slide => ({
+const toSlide = (m: MediaCard): Slide => ({
   key: `${m.kind}-${m.id}`,
   title: m.title,
   overview: m.overview,
   image: tmdbImage(m.backdropPath ?? m.posterPath, "w1280"),
   meta: [m.year, m.kind === "tv" ? "Series" : "Movie", m.rating ? `★ ${m.rating.toFixed(1)}` : null].filter(Boolean).join(" · "),
   href: mediaHref(m),
-  watchHref,
+  watchHref: m.kind==="movie" ? watchHref(m.id) : null,
 });
 
 export default async function HomePage() {
@@ -30,9 +30,9 @@ export default async function HomePage() {
 
   // Carousel: the latest Hollywood films. "Watch free" shows only on titles that can be watched here.
   const films = hollywood.length ? hollywood : (rows[0]?.items ?? []).filter((m) => m.backdropPath).slice(0, 7);
-  const slides = films.map((m) => toSlide(m, watchLinks[`${m.kind}:${m.id}`] ?? null));
+  const slides = films.map(toSlide);
 
-  // "Latest on MovieFlix": everything playable here, newest first, as horizontal cards.
+  // Latest selections from the curated catalogue.
   const latest = onSite
     .map((m) => ({ key: `${m.kind}-${m.id}`, href: mediaHref(m), watchHref: watchHref(m.id), m: { title: m.title, year: m.year, rating: m.rating, image: tmdbImage(m.posterPath, "w185"), overview: m.overview } }))
     .slice(0, 12);
@@ -52,6 +52,7 @@ export default async function HomePage() {
             </ul>
           </section>
         )}
+        {latest.length>0 && <AdSlot id="home-after-latest" />}
         {rows.map((row: Row, i) => (
           <div key={row.key}>
             <MediaRow row={row} streamable={watchLinks} />

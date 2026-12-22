@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AdSlot } from "@/_components/ad-slot";
 import { MediaGrid } from "@/_components/media";
 import { searchAll } from "@/_lib/catalogue";
 import { watchLinks } from "@/_lib/films";
@@ -45,7 +46,11 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
               ))}
             </ul>
           )}
-          <MediaGrid items={r.items} streamable={watchLinks} />
+          <MediaGrid items={r.items.slice(0,12)} streamable={watchLinks} />
+          {r.items.length>12 && <>
+            <AdSlot id="search-between-rows" />
+            <MediaGrid items={r.items.slice(12)} streamable={watchLinks} />
+          </>}
           {r.totalPages > 1 && (
             <nav aria-label="Pages" className="flex justify-center gap-6 text-sm">
               {page > 1 && <Link href={`/search?q=${encodeURIComponent(q)}&page=${page - 1}`} className="rounded-md bg-white/10 px-4 py-2">← Previous</Link>}

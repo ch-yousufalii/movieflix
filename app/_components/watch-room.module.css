@@ -6,51 +6,8 @@
 .logo:focus-visible {outline:2px solid #ff4350;outline-offset:4px;border-radius:2px}
 .room :focus:not(:focus-visible) {outline:none}
 .top h1 {font-size:17px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:20px;border-left:1px solid #ffffff30}
-.top button {display:flex;align-items:center;gap:10px;margin-left:auto;border-radius:8px;background:#ffffff12;padding:8px 14px;font-size:14px;cursor:pointer}
-.top button:hover {background:#ffffff24}
-.guide {width:100%;padding:32px 0 64px}
-.picker {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2% 22px}
-.picker>div {display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.picker h2 {font-size:clamp(23px,2.2vw,32px);line-height:1.2;font-weight:750;letter-spacing:-.025em}
-.picker select {background-color:#222226;color:white;border:1px solid #ffffff26;font-size:15px;font-weight:650;border-radius:8px;padding:10px 38px 10px 15px}
-.picker span {font-size:13px;color:#a9a9b2}
-.guide li {border-top:1px solid #ffffff24}
-.guide button {display:grid;grid-template-columns:44px clamp(155px,16vw,218px) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:6px 24px;text-align:left;width:100%;padding:22px 24px;cursor:pointer}
-.guide button:not(:has(.description)) {grid-template-rows:auto;row-gap:0}
-.guide button:not(:has(.description)) .info {align-self:center}
-.guide button:enabled:hover {background:#ffffff0c}
-.guide button:disabled {cursor:default}
-.guide button[aria-current=true] {background:#ffffff0a;box-shadow:inset 3px 0 var(--brand)}
-.number {grid-row:1/3;text-align:center;font-size:24px;color:#aaaab0;font-variant-numeric:tabular-nums}
-.still {grid-row:1/3;aspect-ratio:16/9;border-radius:6px;background:#242429 center/cover;display:grid;place-items:center}
-.still>span {display:grid;place-items:center;padding-left:3px;width:42px;height:42px;background:#080808b0;border:2px solid white;border-radius:50%;font-size:16px}
-.guide button:disabled .still {opacity:.68}
-.info {align-self:end;display:flex;align-items:baseline;gap:12px}
-.info strong {overflow-wrap:anywhere;font-size:17px;line-height:1.35;font-weight:700}
-.runtime {order:3;margin-left:auto;white-space:nowrap;font-size:14px}
-.state {font-size:13px;color:#b0b0b9;white-space:nowrap}
-.guide button:enabled .state {color:#ff5260;font-weight:650}
-.description {grid-column:3;align-self:start;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#bdbdc5;font-size:14px;line-height:1.55}
-@media(max-width:850px){
-  .top {gap:12px;padding:10px 14px;min-height:56px}
-  .top h1 {font-size:14px;padding-left:12px}
+@media(max-width:540px){
+  .top {gap:10px;padding:10px}
+  .top h1 {font-size:14px;padding-left:10px;white-space:normal;overflow-wrap:anywhere}
   .logo {font-size:16px}
-  .top button {padding:6px 10px;font-size:13px;gap:6px}
-  .guide {padding-top:20px}
-  .picker {margin-bottom:15px}
-  .picker>div {gap:4px;flex-direction:column}
-  .picker select {font-size:14px}
-  .guide button {grid-template-columns:25px min(29vw,150px) minmax(0,1fr);padding:16px 8px;gap:12px 10px}
-  .number {font-size:17px}
-  .number,.still {grid-row:1}
-  .still>span {width:32px;height:32px;font-size:12px}
-  .info {align-self:center;flex-wrap:wrap;gap:3px 8px}
-  .info strong {font-size:14px;width:100%}
-  .state,.runtime {font-size:12px;margin:0}
-  .description {grid-column:1/-1;font-size:13px}
-}
-@media(max-width:420px){
-  .top button {flex:none;justify-content:center;width:40px;height:40px}
-  .top button span {display:none}
-  .top h1 {white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }

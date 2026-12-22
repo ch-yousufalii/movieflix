@@ -1,12 +1,12 @@
 import movies from "@/_data/player-trial.json";
 import { tmdbImage } from "@/_lib/site";
 
-export const metadata = { title: "Player test", robots: { index: false, follow: false } };
+export const metadata = { title: "Featured movies", robots: { index: false, follow: false } };
 
 export default function PlayerTest() {
   return <main className="mx-auto max-w-7xl px-5 py-10 sm:px-10">
-    <h1 className="mf-heading text-4xl">Player test</h1>
-    <p className="mt-3 mb-8 text-white/70">Choose one of {movies.length} movies. Switch between VidRock and VidSrc below the player.</p>
+    <h1 className="mf-heading text-4xl">Featured movies</h1>
+    <p className="mt-3 mb-8 text-white/70">Choose a movie or browse the full catalogue for more titles.</p>
     <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
       {movies.map((movie,i) => <li key={movie.id}>
         <a href={`/movie/${movie.id}?watch=1`} className="group block rounded-lg focus-visible:ring-2 focus-visible:ring-brand">

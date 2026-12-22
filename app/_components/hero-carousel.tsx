@@ -43,7 +43,7 @@ export function HeroCarousel({ heading, slides }: { heading: React.ReactNode; sl
             <h3 className="font-[family-name:var(--font-display)] text-2xl leading-tight font-black wrap-anywhere uppercase italic drop-shadow sm:text-3xl lg:text-4xl">{s.title}</h3>
             <p className="line-clamp-2 max-w-2xl text-sm text-white/85 sm:line-clamp-3">{s.overview}</p>
             <div className="flex flex-wrap gap-2 pt-2">
-              {s.watchHref && <Link href={s.watchHref} className="inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-2.5 text-sm sm:px-5 font-bold shadow-lg hover:bg-brand-dark">▶ Watch free</Link>}
+              {s.watchHref && <a href={s.watchHref} className="inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-2.5 text-sm sm:px-5 font-bold shadow-lg hover:bg-brand-dark">▶ Watch free</a>}
               <Link href={s.href} className="inline-flex items-center gap-2 rounded-lg bg-white/20 px-3 py-2.5 text-sm sm:px-5 font-bold backdrop-blur hover:bg-white/30">ⓘ Details</Link>
             </div>
           </div>

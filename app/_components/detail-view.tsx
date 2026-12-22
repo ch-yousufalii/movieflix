@@ -21,13 +21,11 @@ function fmtDate(d: string | null) {
 
 export function DetailView({
   d,
-  watchHref,
   season,
   episodes,
   streamable,
 }: {
   d: Detail;
-  watchHref: string | null;
   season: number | null;
   episodes: Episode[] | null;
   streamable: WatchLinks;
@@ -131,17 +129,11 @@ export function DetailView({
                   </details>
                 )}
                 <div className="flex flex-wrap gap-3 pt-1">
-                  <EmbeddedTitle adPreview={previewAds} guide={{title:d.title,season,seasons:d.seasons.map(({number,episodeCount})=>({number,episodeCount})),
-                    episodes:(episodes ?? []).map(({number,name,runtime,stillPath,overview})=>({number,name,runtime,stillPath,overview}))}}
-                    localStreams={process.env.LOCAL_ADMIN_ENABLED==="true" && !process.env.VERCEL} poster={tmdbImage(d.backdropPath,"w1280")} key={`${d.kind}-${d.id}`} id={d.id} kind={d.kind}>
-                  {watchHref ? (
-                    <Link href={watchHref} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-md bg-brand px-6 py-2.5 font-bold text-white shadow-lg hover:bg-brand-dark">▶ Watch free</Link>
-                  ) : (
-                    <RequestTitle key={`${d.kind}-${d.id}`} id={d.id} kind={d.kind} title={d.title} year={d.year} />
-                  )}
-                  </EmbeddedTitle>
+                  {isTv
+                    ? <RequestTitle key={`tv-${d.id}`} id={d.id} kind="tv" title={d.title} year={d.year} />
+                    : <EmbeddedTitle id={d.id} title={d.title} runtime={d.runtime} adPreview={previewAds}/>}
                 </div>
-                <AdSlot id="detail-under-actions" className="hidden pt-4 xl:block" />
+                <AdSlot id="detail-under-actions" className="pt-4" />
               </div>
             </div>
             <div className="space-y-5">

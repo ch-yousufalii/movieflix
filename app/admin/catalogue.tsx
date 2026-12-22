@@ -128,6 +128,7 @@ export function Catalogue({ films, api = "http://127.0.0.1:3011", account }: Pro
             {tab === "Insights" && <button className={styles.primary} onClick={exportStats}><Icon name="download" />Catalogue CSV</button>}
           </div>}
         </div>
+        {(tab === "Embed Links" || tab === "Upload Streams") && <p>Uploads and saved links are archived. Public movie playback uses VidSrc and VidRock only.</p>}
         {tab === "Embed Links" && <Streams api={api} site={site} active embed films={films} />}
         <div hidden={tab !== "Upload Streams"}><Streams api={api} site={site} active={tab === "Upload Streams"} /></div>
         {tab !== "Upload Streams" && tab !== "Embed Links" && <>

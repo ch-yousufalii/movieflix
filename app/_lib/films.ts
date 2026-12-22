@@ -2,7 +2,7 @@ import "server-only";
 import type { MediaCard } from "./catalogue";
 import films from "@/_data/films.json";
 
-// Every film the site can play: an embedded YouTube video, with the TMDB details captured when the list was
+// Legacy admin catalogue: an embedded YouTube video, with the TMDB details captured when the list was
 // last synced. Edit app/_data/youtube-films.json, then run pnpm sync-films to rebuild the catalogue.
 
 export type Film = {
@@ -25,7 +25,7 @@ const byTmdbId = new Map(FILMS.map((f) => [f.tmdbId, f]));
 
 export const getFilm = (tmdbId: number) => byTmdbId.get(tmdbId) ?? null;
 
-export const watchHref = (tmdbId: number) => `/watch/${tmdbId}`;
+export const watchHref = (tmdbId: number) => `/movie/${tmdbId}?watch=1`;
 
 /** Watch links keyed by media kind and TMDB ID. */
 export type WatchLinks = Readonly<Partial<Record<string, string>>>;

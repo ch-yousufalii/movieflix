@@ -39,11 +39,10 @@ export default async function TvPage(props: PageProps<"/tv/[id]">) {
   const asked = Number(Array.isArray(sp.season) ? sp.season[0] : sp.season);
   const season = numbers.includes(asked) ? asked : firstRegular;
   const s = season !== null ? await getSeason(d.id, season) : null;
-  const watchHref = watchLinks[`tv:${d.id}`];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(detailJsonLd(d, `${SITE_URL}/tv/${d.id}`)).replace(/</g, "\\u003c") }} />
-      <DetailView d={d} watchHref={watchHref ?? null} season={season} episodes={s?.episodes ?? null} streamable={watchLinks} />
+      <DetailView d={d} season={season} episodes={s?.episodes ?? null} streamable={watchLinks} />
     </>
   );
 }
